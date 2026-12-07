@@ -6,169 +6,228 @@
 <title>Simulateur AntiGalère — budget, reste à vivre, épargne et projet immobilier</title>
 <meta name="description" content="Simulateur gratuit de budget complet : salaire brut/net, impôt 2026, prime d'activité, micro-entreprise, reste à vivre, épargne, projections de patrimoine et projet immobilier. Données stockées uniquement dans votre navigateur.">
 <style>
+/* ===== Palette : clair par défaut, un seul bleu d'accent, vert/rouge réservés à l'essentiel ===== */
 :root {
-  --bg-body: #0f172a; --bg-container: #1e293b; --text-main: #f1f5f9; --text-soft: #94a3b8; --text-title: #38bdf8;
-  --border-color: #334155; --card-bg: #0f172a; --input-bg: #1e293b; --table-header: #1e293b;
-  --accent: #38bdf8; --accent-strong: #0284c7; --ok: #4ade80; --ko: #f87171; --warn: #fbbf24;
-  --c-verse: #3b82f6; --c-gain: #4ade80; --c-immo: #f59e0b; --c-biens: #a78bfa; --c-impot: #64748b;
-  --radius: 8px;
+  --bg-body: #f4f6fa; --bg-container: transparent; --text-main: #1f2937; --text-soft: #6b7280; --text-title: #111827;
+  --border-color: #e5e7eb; --card-bg: #ffffff; --input-bg: #ffffff; --table-header: #f3f4f6;
+  --accent: #2563eb; --accent-strong: #1d4ed8; --accent-soft: #eff4ff; --on-accent: #ffffff;
+  --ok: #15803d; --ko: #b91c1c; --warn: #b45309; --warn-bg: #fff7e6;
+  --c-verse: #2563eb; --c-gain: #22c55e; --c-immo: #f59e0b; --c-biens: #a78bfa; --c-impot: #94a3b8;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+  --radius: 10px;
 }
-body.theme-blanc {
-  --bg-body: #eef2f7; --bg-container: #ffffff; --text-main: #1e293b; --text-soft: #64748b; --text-title: #0369a1;
-  --border-color: #cbd5e1; --card-bg: #f8fafc; --input-bg: #ffffff; --table-header: #e2e8f0;
-  --accent: #0284c7; --accent-strong: #0369a1; --ok: #15803d; --ko: #dc2626; --warn: #b45309;
+body.theme-sombre {
+  --bg-body: #0f172a; --bg-container: transparent; --text-main: #e5e7eb; --text-soft: #94a3b8; --text-title: #f1f5f9;
+  --border-color: #263449; --card-bg: #162033; --input-bg: #0f1a2c; --table-header: #1b2840;
+  --accent: #60a5fa; --accent-strong: #3b82f6; --accent-soft: #1b2b4a; --on-accent: #0b1220;
+  --ok: #4ade80; --ko: #f87171; --warn: #fbbf24; --warn-bg: #2a2412; --shadow: none;
 }
-body.theme-dark {
-  --bg-body: #000; --bg-container: #09090b; --text-main: #e4e4e7; --text-soft: #a1a1aa; --text-title: #d4d4d8;
-  --border-color: #27272a; --card-bg: #09090b; --input-bg: #18181b; --table-header: #18181b; --accent: #a1a1aa; --accent-strong: #52525b;
+@media (prefers-color-scheme: dark) {
+  body.theme-auto {
+    --bg-body: #0f172a; --bg-container: transparent; --text-main: #e5e7eb; --text-soft: #94a3b8; --text-title: #f1f5f9;
+    --border-color: #263449; --card-bg: #162033; --input-bg: #0f1a2c; --table-header: #1b2840;
+    --accent: #60a5fa; --accent-strong: #3b82f6; --accent-soft: #1b2b4a; --on-accent: #0b1220;
+    --ok: #4ade80; --ko: #f87171; --warn: #fbbf24; --warn-bg: #2a2412; --shadow: none;
+  }
+}
+body.theme-noir {
+  --bg-body: #000; --bg-container: transparent; --text-main: #e4e4e7; --text-soft: #a1a1aa; --text-title: #fafafa;
+  --border-color: #27272a; --card-bg: #09090b; --input-bg: #18181b; --table-header: #18181b;
+  --accent: #a1a1aa; --accent-strong: #71717a; --accent-soft: #1c1c1f; --on-accent: #000;
+  --ok: #4ade80; --ko: #f87171; --warn: #fbbf24; --warn-bg: #1f1a0d; --shadow: none;
 }
 @keyframes mysteryPsyche { 0% { filter: hue-rotate(0deg) saturate(150%); } 50% { filter: hue-rotate(180deg) saturate(300%); } 100% { filter: hue-rotate(360deg) saturate(150%); } }
 @keyframes matrixNeonGlow { 0%,100% { box-shadow: 0 0 15px #00ff66, inset 0 0 15px #ff007f, 0 0 30px #7928ca; border-color: #00ff66; } 33% { box-shadow: 0 0 20px #ff007f, inset 0 0 20px #00ffff, 0 0 40px #ff007f; border-color: #ff007f; } 66% { box-shadow: 0 0 25px #00ffff, inset 0 0 25px #00ff66, 0 0 40px #00ffff; border-color: #00ffff; } }
-body.theme-mystery { --bg-body: #05020a; --bg-container: #0c0414; --text-main: #00ffcc; --text-soft: #c084fc; --text-title: #ff00ff; --border-color: #ff00aa; --card-bg: #12061f; --input-bg: #1c0933; --table-header: #260c4d; animation: mysteryPsyche 10s infinite linear; }
-body.theme-mystery .container { border: 3px dashed #ff00ff; animation: matrixNeonGlow 3s infinite alternate; }
+body.theme-mystery { --bg-body: #05020a; --bg-container: #0c0414; --text-main: #00ffcc; --text-soft: #c084fc; --text-title: #ff00ff; --border-color: #ff00aa; --card-bg: #12061f; --input-bg: #1c0933; --table-header: #260c4d; --accent: #ff00ff; --accent-strong: #c026d3; --accent-soft: #2a0d3d; --on-accent: #000; --ok: #00ff66; --ko: #ff4d6d; --warn: #ffd60a; --warn-bg: #2a1a00; --shadow: none; animation: mysteryPsyche 10s infinite linear; }
+body.theme-mystery .container { border: 3px dashed #ff00ff; animation: matrixNeonGlow 3s infinite alternate; padding: 14px; border-radius: 10px; }
 body.theme-mystery h1, body.theme-mystery h2, body.theme-mystery h3 { color: #00ff66 !important; text-shadow: 0 0 8px #ff00ff, 0 0 15px #00ffff; }
 
+/* ===== Base ===== */
 * { box-sizing: border-box; }
-body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; padding: 10px; font-size: 14px; line-height: 1.4; }
-.container { max-width: 1440px; margin: auto; background: var(--bg-container); padding: 14px; border-radius: var(--radius); border: 1px solid var(--border-color); }
-h1, h2, h3 { color: var(--text-title); margin: 0 0 10px; }
-h2 { font-size: 1.05rem; } h3 { font-size: .95rem; }
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.container { max-width: 1360px; margin: auto; background: var(--bg-container); }
+h1, h2, h3 { color: var(--text-title); margin: 0 0 10px; font-weight: 700; }
+h2 { font-size: 1rem; } h3 { font-size: .92rem; }
 a { color: var(--accent); }
 .muted { color: var(--text-soft); } .small { font-size: 12px; } .nowrap { white-space: nowrap; }
 .pos { color: var(--ok); } .neg { color: var(--ko); } .warn { color: var(--warn); }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* barre du haut */
-.topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.brand { display: flex; flex-direction: column; }
-.brand h1 { font-size: 1.15rem; margin: 0; letter-spacing: .3px; }
-@keyframes neonFade { 0%,100% { color: #38bdf8; text-shadow: 0 0 5px rgba(56,189,248,.4); } 50% { color: #f87171; text-shadow: 0 0 15px rgba(248,113,113,.9); } }
-.brand .version { font-size: 12px; font-weight: 700; animation: neonFade 3s infinite ease-in-out; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.toolbar .group { display: flex; gap: 4px; align-items: center; background: rgba(0,0,0,.15); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px; }
+/* ===== Barre du haut ===== */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { width: 38px; height: 38px; border-radius: 10px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 800; font-size: 19px; flex: none; }
+.brand h1 { font-size: 1.15rem; margin: 0; }
+.brand .sub { font-size: 12px; color: var(--text-soft); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .save-indicator { font-size: 12px; color: var(--ok); opacity: 0; transition: opacity .3s; }
 .save-indicator.on { opacity: 1; }
 
-button { font: inherit; cursor: pointer; }
-.btn { background: var(--accent-strong); color: #fff; border: none; border-radius: 5px; padding: 6px 10px; font-weight: 600; font-size: 13px; }
-.btn:hover { filter: brightness(1.1); }
-.btn.ghost { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); }
-.btn.small { padding: 3px 8px; font-size: 12px; }
-.btn.danger { background: #dc2626; }
-.btn.ok { background: #059669; }
-.icon-btn { background: transparent; border: none; color: var(--text-soft); font-size: 15px; padding: 2px 6px; }
-.icon-btn:hover { color: var(--ko); }
-.theme-btn { border: none; border-radius: 4px; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+/* menu réglages */
+.menu { position: relative; }
+.menu > summary { list-style: none; cursor: pointer; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 200; width: 340px; max-width: 92vw; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 12px; }
+.menu-panel h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-soft); margin: 10px 0 6px; }
+.menu-panel h3:first-child { margin-top: 0; }
+.menu-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.menu-panel select { width: 100%; padding: 7px; border: 1px solid var(--border-color); border-radius: 6px; }
 
-/* foyer */
-.foyer-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
-.seg { display: inline-flex; border: 1px solid var(--accent-strong); border-radius: 6px; overflow: hidden; }
-.seg button { background: transparent; color: var(--text-title); border: none; padding: 7px 14px; font-weight: 700; font-size: 13px; text-transform: uppercase; }
-.seg button.active { background: var(--accent-strong); color: #fff; }
+button { font: inherit; cursor: pointer; }
+.btn { background: var(--accent); color: var(--on-accent); border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--accent-strong); }
+.btn.ghost { background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); }
+.btn.ghost:hover { background: var(--table-header); }
+.btn.small { padding: 4px 9px; font-size: 12px; }
+.btn.danger { background: transparent; color: var(--ko); border-color: var(--border-color); }
+.btn.danger:hover { background: rgba(220, 38, 38, .08); }
+.icon-btn { background: transparent; border: none; color: var(--text-soft); font-size: 14px; padding: 2px 6px; border-radius: 4px; }
+.icon-btn:hover { color: var(--ko); background: rgba(220, 38, 38, .08); }
+
+/* Ko-fi : seule touche corail du site */
+.kofi-cta { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 8px; border-radius: 999px; text-decoration: none; background: #ff5e5b; color: #fff; box-shadow: 0 2px 10px rgba(255, 94, 91, .3); transition: transform .15s, box-shadow .15s; }
+.kofi-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255, 94, 91, .45); }
+.kofi-icon { font-size: 18px; line-height: 1; background: rgba(255,255,255,.22); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
+.kofi-txt { display: flex; flex-direction: column; line-height: 1.15; }
+.kofi-txt b { font-size: 13px; }
+.kofi-txt small { font-size: 10.5px; opacity: .92; }
+
+/* ===== Foyer ===== */
+.foyer-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+.seg { display: inline-flex; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { background: transparent; color: var(--text-soft); border: none; padding: 6px 14px; font-weight: 600; font-size: 13px; border-radius: 7px; }
+.seg button.active { background: var(--accent); color: var(--on-accent); }
 .foyer-options { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
 
-/* KPI */
-.kpis { position: sticky; top: 0; z-index: 50; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 8px 0; background: var(--bg-container); }
-.kpi { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 8px 10px; }
-.kpi .lbl { font-size: 11px; color: var(--text-soft); text-transform: uppercase; letter-spacing: .4px; }
-.kpi .val { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* ===== KPI ===== */
+.kpis { position: sticky; top: 0; z-index: 50; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 8px 0; background: var(--bg-body); }
+.kpi { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow); }
+.kpi .lbl { font-size: 11px; color: var(--text-soft); text-transform: uppercase; letter-spacing: .4px; font-weight: 600; }
+.kpi .val { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-title); }
 .kpi.main { border: 2px solid var(--accent); }
+.kpi.main .val { font-size: 1.35rem; }
 .kpi .sub { font-size: 11px; color: var(--text-soft); }
 
-/* onglets */
-.tabs { display: flex; gap: 6px; margin: 4px 0 10px; flex-wrap: wrap; }
-.tabs button { flex: 1; min-width: 150px; padding: 11px 14px; background: var(--table-header); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; font-weight: 700; font-size: 14px; }
-.tabs button.active { background: var(--accent); color: #0f172a; border-color: var(--accent); box-shadow: 0 0 12px rgba(56,189,248,.35); }
+/* ===== Onglets ===== */
+.tabs { display: flex; gap: 4px; margin: 6px 0 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); }
+.tabs button { padding: 10px 14px; background: transparent; color: var(--text-soft); border: none; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; margin-bottom: -1px; }
+.tabs button:hover { color: var(--text-main); }
+.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-/* alertes */
-.alertes { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
-.alerte { background: rgba(251,191,36,.12); border-left: 4px solid var(--warn); padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+/* ===== Alertes ===== */
+.alertes { margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.alerte { background: var(--warn-bg); border: 1px solid rgba(180, 83, 9, .25); border-left: 4px solid var(--warn); padding: 7px 11px; border-radius: 8px; font-size: 13px; }
 
-/* mise en page */
-.grid-2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.sticky-col { position: sticky; top: 92px; }
-.card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
-.card.highlight { border: 2px solid var(--accent); }
-.card-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px; }
+/* ===== Mise en page ===== */
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.sticky-col { position: sticky; top: 100px; }
+.card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.card.highlight { border-top: 3px solid var(--accent); }
+.card-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 .card-title h2 { margin: 0; }
-.cols { display: grid; gap: 12px; }
+.cols { display: grid; gap: 14px; }
 .cols.two { grid-template-columns: 1fr 1fr; }
-.person-col { border-left: 3px solid var(--accent); padding-left: 10px; }
-.person-col.p2 { border-left-color: #f87171; }
-.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 10px; }
-.field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-soft); margin-bottom: 3px; }
-.field .ctl { display: flex; align-items: center; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 5px; overflow: hidden; }
-.field .ctl:focus-within { border-color: var(--accent); }
-.field .ctl .unit { padding: 0 8px; color: var(--text-soft); font-size: 12px; white-space: nowrap; }
+.person-col { border-left: 3px solid var(--accent); padding-left: 12px; }
+.person-col.p2 { border-left-color: #a78bfa; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 12px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 4px; }
+.field .ctl { display: flex; align-items: center; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 7px; overflow: hidden; }
+.field .ctl:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field .ctl .unit { padding: 0 9px; color: var(--text-soft); font-size: 12px; white-space: nowrap; }
 input, select { font: inherit; color: var(--text-main); background: var(--input-bg); }
-.field input, .field select { border: none; outline: none; padding: 6px 8px; width: 100%; min-width: 0; background: transparent; }
-.field select option, td select option { background: var(--input-bg); color: var(--text-main); }
-.check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.field input, .field select { border: none; outline: none; padding: 7px 9px; width: 100%; min-width: 0; background: transparent; }
+select option { background: var(--input-bg); color: var(--text-main); }
+.check { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); }
-.calc { font-size: 12px; color: var(--ok); margin-top: 3px; min-height: 16px; }
-.sub-section { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border-color); }
+.calc { font-size: 12px; color: var(--text-soft); margin-top: 3px; min-height: 16px; }
+.sub-section { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border-color); }
 .sub-section > h3 { font-size: 13px; }
-.help { display: none; background: rgba(56,189,248,.08); border-left: 3px solid var(--accent); padding: 6px 9px; margin: 6px 0; font-size: 12px; border-radius: 4px; color: var(--text-main); }
+.help { display: none; background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 7px 10px; margin: 6px 0 10px; font-size: 12.5px; border-radius: 6px; color: var(--text-main); }
 body.guide .help { display: block; }
 
-/* tableaux */
+/* ===== Tableaux ===== */
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); text-align: left; }
-th { background: var(--table-header); color: var(--text-title); font-size: 12px; position: sticky; top: 0; }
-td input, td select { width: 100%; border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 6px; min-width: 60px; }
-td input:focus, td select:focus { outline: none; border-color: var(--accent); }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--border-color); text-align: left; }
+th { color: var(--text-soft); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+td input, td select { width: 100%; border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 7px; min-width: 60px; }
+td input:focus, td select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 td.tight, th.tight { width: 1%; white-space: nowrap; }
-tr.total td { font-weight: 800; border-top: 2px solid var(--border-color); }
-tr.section td { background: var(--table-header); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--border-color); }
+tr.section td { background: var(--table-header); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--text-soft); }
 tr.indent td:first-child { padding-left: 20px; color: var(--text-soft); }
-tr.selected td { background: rgba(56,189,248,.12); }
+tr.selected td { background: var(--accent-soft); }
 tr.clickable { cursor: pointer; }
-tr.clickable:hover td { background: rgba(56,189,248,.07); }
-.reste { font-size: 1.05rem; font-weight: 900; }
+tr.clickable:hover td { background: var(--accent-soft); }
+tr.resultat td { background: var(--accent-soft); }
+.reste { font-size: 1.1rem; font-weight: 800; }
 .table-scroll { overflow-x: auto; }
-.tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px; background: var(--table-header); color: var(--text-soft); border: 1px solid var(--border-color); }
-.tag.dispo { color: #38bdf8; } .tag.long { color: #4ade80; } .tag.retraite { color: #f59e0b; }
+#res-flux td:first-child, #res-flux th:first-child { min-width: 170px; }
+.tag { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 10px; background: var(--table-header); color: var(--text-soft); }
 
-/* répartition */
-.repartition { display: flex; height: 22px; border-radius: 5px; overflow: hidden; margin: 6px 0; }
+/* ===== Divers ===== */
+.repartition { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 6px 0 8px; }
 .repartition div { height: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
-.legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--c); vertical-align: -1px; }
-
-.big-number { font-size: 2rem; font-weight: 900; color: var(--ok); text-align: center; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-soft); }
+.legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: var(--c); vertical-align: 0; }
+.big-number { font-size: 2rem; font-weight: 800; color: var(--text-title); text-align: center; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
 .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-.chip { background: var(--input-bg); border-radius: 6px; padding: 8px 10px; font-size: 12px; }
+.chip { background: var(--table-header); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--text-soft); }
 .chip b { display: block; font-size: 1rem; color: var(--text-title); }
 .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.scenario { background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; }
+.scenario { background: var(--table-header); border-radius: 8px; padding: 10px 12px; }
 .scenario h3 { margin-bottom: 6px; }
 .chart-wrap svg { width: 100%; height: auto; display: block; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 10px; }
 .controls .field { min-width: 150px; }
-footer { margin-top: 14px; font-size: 11px; color: var(--text-soft); text-align: center; }
+footer { margin: 20px 0 6px; font-size: 12px; color: var(--text-soft); text-align: center; }
 
-@media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } .sticky-col { position: static; } .kpis { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .cols.two { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); position: static; } .tabs button { min-width: 120px; font-size: 12px; } }
+/* ===== Démarrage rapide ===== */
+.onboarding { border: 2px solid var(--accent); background: var(--card-bg); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.onboarding h2 { font-size: 1.25rem; margin-bottom: 4px; }
+.onboarding .intro { color: var(--text-soft); margin: 0 0 14px; }
+.ob-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 14px; align-items: end; }
+.ob-grid .field label { font-size: 13px; color: var(--text-main); }
+.ob-grid .field .ctl { border-width: 2px; }
+.ob-grid .field input { font-size: 16px; padding: 9px 10px; }
+.ob-result { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; text-align: center; }
+.ob-result .lbl { font-size: 12px; color: var(--text-soft); }
+.ob-result .val { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ob-result .detail { font-size: 11.5px; color: var(--text-soft); }
+.ob-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+
+@media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } .sticky-col { position: static; } .kpis { grid-template-columns: repeat(3, 1fr); } .ob-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  body { padding: 10px; } .cols.two { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); position: static; }
+  .tabs button { padding: 8px 10px; font-size: 13px; } .ob-grid { grid-template-columns: 1fr; } .kofi-txt small { display: none; }
+}
 @media print { .topbar, .tabs, .foyer-bar, button { display: none !important; } }
 
-#res-flux td:first-child, #res-flux th:first-child { min-width: 170px; }
+.ob-label { display: flex !important; justify-content: space-between; align-items: center; gap: 8px; }
+.mini-seg { display: inline-flex; background: var(--table-header); border-radius: 6px; padding: 2px; }
+.mini-seg button { border: none; background: transparent; color: var(--text-soft); font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 5px; }
+.mini-seg button.active { background: var(--accent); color: var(--on-accent); }
+.mini-select { border: 1px solid var(--border-color); border-radius: 5px; padding: 1px 4px; font-size: 12px; }
+.ob-grid { align-items: start; }
+.ob-grid .field select.mini-select { width: auto; display: inline-block; padding: 2px 6px; margin-right: 6px; background: var(--input-bg); }
+.ob-grid .field .calc { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 
 </style>
 </head>
 <body>
 <div class="container">
   <header class="topbar" id="topbar"></header>
+  <div id="demarrage"></div>
   <div class="foyer-bar" id="foyer-bar"></div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" id="tabs">
-    <button data-action="tab" data-tab="budget">🧮 Budget & reste à vivre</button>
-    <button data-action="tab" data-tab="patrimoine">📈 Patrimoine & projections</button>
-    <button data-action="tab" data-tab="immo">🏡 Projet immobilier</button>
-    <button data-action="tab" data-tab="hypotheses">📚 Hypothèses & données</button>
+    <button data-action="tab" data-tab="budget">Budget & reste à vivre</button>
+    <button data-action="tab" data-tab="patrimoine">Patrimoine & projections</button>
+    <button data-action="tab" data-tab="immo">Projet immobilier</button>
+    <button data-action="tab" data-tab="hypotheses">Hypothèses & sources</button>
   </nav>
   <div class="alertes" id="alertes"></div>
   <main id="app"></main>
-  <footer>Simulateur pédagogique : les montants sont des estimations et ne remplacent ni ta fiche de paie, ni ton avis d'impôt, ni la CAF. Tes données restent dans ton navigateur.</footer>
+  <footer>Simulateur pédagogique : les montants sont des estimations et ne remplacent ni ta fiche de paie, ni ton avis d'impôt, ni la CAF. Tes données restent dans ton navigateur.<br>Le simulateur est gratuit et sans publicité. S'il t'aide, tu peux <a href="https://ko-fi.com/thibautwilliam" target="_blank" rel="noopener">m'offrir un café sur Ko-fi ☕</a>.</footer>
 </div>
 <script>
 /* =====================================================================
@@ -876,7 +935,7 @@ function migrerV1(d) {
    INTERFACE — rendu, liaison des champs, profils, graphiques, export
    ===================================================================== */
 const CLE_STOCKAGE = 'antigalere.v2';
-const VERSION = 'V0.2.0';
+const VERSION = 'V0.3.0';
 let store = null;      // { current, profiles: {nom: état}, theme, guide }
 let S = null;          // état du profil courant
 let R = null;          // résultats du dernier calcul
@@ -917,10 +976,11 @@ function charger() {
       }
       const t = localStorage.getItem('appBankRpgThemeActif'); if (t) data.theme = t;
     } catch (e) { /* stockage indisponible */ }
-    if (!Object.keys(data.profiles).length) data.profiles['Mon budget'] = etatExemple();
+    if (!Object.keys(data.profiles).length) { const base = etatDeBase(); base.charges = chargesParDefaut(); data.profiles['Mon budget'] = base; data.onboarding = true; }
     data.current = Object.keys(data.profiles)[0];
   }
   for (const k in data.profiles) data.profiles[k] = normaliser(data.profiles[k]);
+  if (!data.uiV) { data.theme = { blanc: 'clair', dark: 'noir', mystery: 'mystery' }[data.theme] || 'auto'; data.uiV = 3; }
   if (!data.profiles[data.current]) data.current = Object.keys(data.profiles)[0];
   store = data;
   S = store.profiles[store.current];
@@ -965,45 +1025,54 @@ function optionsQui(avecCommun = true) {
    RENDU GLOBAL
    ===================================================================== */
 function rendreTout() {
-  document.body.className = (store.theme && store.theme !== 'default' ? 'theme-' + store.theme : '') + (store.guide ? ' guide' : '');
+  document.body.className = 'theme-' + (store.theme || 'auto') + (store.guide ? ' guide' : '');
   document.getElementById('topbar').innerHTML = rendreTopbar();
   document.getElementById('foyer-bar').innerHTML = rendreFoyer();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === onglet));
   const app = document.getElementById('app');
   const y = window.scrollY;
+  document.getElementById('demarrage').innerHTML = store.onboarding && onglet === 'budget' ? carteDemarrage() : '';
   app.innerHTML = onglet === 'budget' ? ongletBudget() : onglet === 'patrimoine' ? ongletPatrimoine() : onglet === 'immo' ? ongletImmo() : ongletHypotheses();
   rafraichir();
   window.scrollTo(0, y);
 }
 
+let menuOuvert = false;
+const THEMES = [['auto', 'Automatique (comme mon appareil)'], ['clair', 'Clair'], ['sombre', 'Sombre'], ['noir', 'Très sombre'], ['mystery', 'Mystery 🌀']];
 function rendreTopbar() {
   const profils = Object.keys(store.profiles);
   return `
-  <div class="brand"><h1>💸 Simulateur AntiGalère</h1><span class="version">Simulateur_AntiGalère_${VERSION} · chiffres à jour ${PARAMS.miseAJour}</span></div>
-  <div class="toolbar">
-    <div class="group">
-      <select id="sel-profil" title="Profil actif" style="padding:5px;border:1px solid var(--border-color);border-radius:4px;max-width:220px">${profils.map(p => `<option ${p === store.current ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
-      <button class="btn small ok" data-action="profil-new" title="Nouveau profil vide">＋ Nouveau</button>
-      <button class="btn small ghost" data-action="profil-dup" title="Dupliquer ce profil pour tester une variante">⧉ Dupliquer</button>
-      <button class="btn small ghost" data-action="profil-rename">✎</button>
-      <button class="btn small danger" data-action="profil-del" title="Supprimer ce profil">🗑</button>
-      <span id="save-ind" class="save-indicator">✓ enregistré</span>
-    </div>
-    <div class="group">
-      <span class="small muted">Profils types :</span>
-      <button class="btn small" style="background:#ef4444" data-action="profil-type" data-type="rsa">RSA</button>
-      <button class="btn small" style="background:#f59e0b" data-action="profil-type" data-type="smic">SMIC</button>
-      <button class="btn small" style="background:#3b82f6" data-action="profil-type" data-type="2500">2 500 €</button>
-      <button class="btn small" style="background:#10b981" data-action="profil-type" data-type="3000">3 000 €</button>
-    </div>
-    <div class="group">
-      <button class="theme-btn" style="background:#334155;color:#fff" data-action="theme" data-theme="default">🌌</button>
-      <button class="theme-btn" style="background:#e2e8f0;color:#1e293b" data-action="theme" data-theme="blanc">☀️</button>
-      <button class="theme-btn" style="background:#000;color:#a1a1aa;border:1px solid #333" data-action="theme" data-theme="dark">🌑</button>
-      <button class="theme-btn" style="background:linear-gradient(45deg,#ff00ff,#00ff66);color:#000" data-action="theme" data-theme="mystery">🌀</button>
-    </div>
-    <label class="check"><input type="checkbox" id="chk-guide" ${store.guide ? 'checked' : ''}> Mode guide</label>
-    <button class="btn ok" data-action="export-pdf">📥 Bilan PDF</button>
+  <div class="brand"><div class="logo">€</div><div><h1>Simulateur AntiGalère</h1><div class="sub">Profil : <b>${esc(store.current)}</b> · chiffres à jour ${PARAMS.miseAJour} · ${VERSION} <span id="save-ind" class="save-indicator">✓ enregistré</span></div></div></div>
+  <div class="top-actions">
+    <details class="menu" id="menu" ${menuOuvert ? 'open' : ''}>
+      <summary class="btn ghost">⚙️ Profils & réglages</summary>
+      <div class="menu-panel">
+        <h3>Profil actif</h3>
+        <select id="sel-profil">${profils.map(p => `<option ${p === store.current ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+        <div class="menu-row" style="margin-top:6px">
+          <button class="btn small" data-action="profil-new">＋ Nouveau</button>
+          <button class="btn small ghost" data-action="profil-dup" title="Copie pour tester une variante">Dupliquer</button>
+          <button class="btn small ghost" data-action="profil-rename">Renommer</button>
+          <button class="btn small danger" data-action="profil-del">Supprimer</button>
+        </div>
+        <h3>Partir d'un profil type</h3>
+        <div class="menu-row">
+          <button class="btn small ghost" data-action="profil-type" data-type="rsa">RSA</button>
+          <button class="btn small ghost" data-action="profil-type" data-type="smic">SMIC</button>
+          <button class="btn small ghost" data-action="profil-type" data-type="2500">2 500 € brut</button>
+          <button class="btn small ghost" data-action="profil-type" data-type="3000">3 000 € brut</button>
+          <button class="btn small ghost" data-action="profil-exemple">Exemple complet</button>
+        </div>
+        <h3>Apparence</h3>
+        <select id="sel-theme">${THEMES.map(([v, l]) => `<option value="${v}" ${store.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <h3>Aide</h3>
+        <label class="check"><input type="checkbox" id="chk-guide" ${store.guide ? 'checked' : ''}> Mode guide (explications sous chaque bloc)</label>
+      </div>
+    </details>
+    <button class="btn ghost" data-action="export-pdf">📄 Bilan PDF</button>
+    <a class="kofi-cta" href="https://ko-fi.com/thibautwilliam" target="_blank" rel="noopener" title="Ouvre ma page Ko-fi dans un nouvel onglet">
+      <span class="kofi-icon">☕</span><span class="kofi-txt"><b>Soutenir le projet</b><small>Gratuit et sans pub</small></span>
+    </a>
   </div>`;
 }
 
@@ -1021,27 +1090,80 @@ function champCheckInline(label, path, vrai, faux) {
 /* =====================================================================
    ONGLET BUDGET
    ===================================================================== */
+function carteDemarrage() {
+  const p = S.personnes[0];
+  const net = Math.round(revenusPersonne(p).netSalM);
+  const modeBrut = (store.obMode || 'brut') === 'brut';
+  const brut = Math.round(num(p.brut) * 100) / 100;
+  const loyer = S.charges.find(c => c.cat === 'loyer');
+  const cour = S.charges.find(c => c.id === 'ob-courantes');
+  const v = x => (x ? esc(x) : '');
+  return `<div class="onboarding">
+    <h2>Calcule ton reste à vivre en 20 secondes</h2>
+    <p class="intro">Trois chiffres suffisent pour commencer. Tu pourras tout affiner ensuite : impôt, aides, épargne, projet immobilier… Tes données restent dans ton navigateur.</p>
+    <div class="ob-grid">
+      <div class="field">
+        <label class="ob-label">1. Ton salaire par mois
+          <span class="mini-seg"><button class="${modeBrut ? 'active' : ''}" data-action="ob-mode" data-mode="brut">Brut</button><button class="${modeBrut ? '' : 'active'}" data-action="ob-mode" data-mode="net">Net</button></span>
+        </label>
+        <div class="ctl">${modeBrut
+          ? `<input type="number" inputmode="decimal" data-ob="brut" placeholder="ex. 2 300" value="${v(brut)}"><span class="unit">€ brut</span>`
+          : `<input type="number" inputmode="decimal" data-ob="net" placeholder="ex. 1 800" value="${v(net)}"><span class="unit">€ net</span>`}</div>
+        <div class="calc">${modeBrut
+          ? `<select data-ob-statut class="mini-select"><option value="noncadre" ${p.statut !== 'cadre' ? 'selected' : ''}>Non-cadre</option><option value="cadre" ${p.statut === 'cadre' ? 'selected' : ''}>Cadre</option></select> <span data-calc="obConv"></span>`
+          : '<span data-calc="obConv"></span>'}</div>
+      </div>
+      <div class="field"><label>2. Ton loyer (ou crédit) par mois</label><div class="ctl"><input type="number" inputmode="decimal" data-ob="loyer" placeholder="ex. 600" value="${v(loyer && num(loyer.montant))}"><span class="unit">€</span></div></div>
+      <div class="field"><label>3. Tes autres dépenses du mois</label><div class="ctl"><input type="number" inputmode="decimal" data-ob="courantes" placeholder="courses, transport, abonnements…" value="${v(cour && num(cour.montant))}"><span class="unit">€</span></div></div>
+      <div class="ob-result"><div class="lbl">Il te reste environ</div><div class="val" data-calc="obReste">—</div><div class="detail" data-calc="obDetail"></div></div>
+    </div>
+    <div class="ob-actions">
+      <button class="btn" data-action="ob-close">Affiner mon budget →</button>
+      <button class="btn ghost" data-action="ob-exemple">Voir un exemple complet</button>
+      <span class="small muted">Impôt et prime d'activité estimés automatiquement (barèmes 2026).</span>
+    </div>
+  </div>`;
+}
+
+function saisieDemarrage(el) {
+  const v = el.value === '' ? 0 : num(el.value);
+  const p = S.personnes[0];
+  if (el.dataset.ob === 'brut') { p.brut = v; p.primeAnciennete = 0; p.primeAnnuelleBrut = 0; }
+  if (el.dataset.ob === 'net') { p.brut = Math.round(v / (1 - tauxCotis(p)) * 100) / 100; p.primeAnciennete = 0; p.primeAnnuelleBrut = 0; }
+  if (el.dataset.ob === 'loyer') {
+    let c = S.charges.find(x => x.cat === 'loyer');
+    if (!c) { c = { id: uid('c'), nom: 'Loyer', montant: 0, cat: 'loyer', qui: 'commun' }; S.charges.unshift(c); }
+    c.montant = v;
+  }
+  if (el.dataset.ob === 'courantes') {
+    let c = S.charges.find(x => x.id === 'ob-courantes');
+    if (!c) { c = { id: 'ob-courantes', nom: 'Dépenses courantes (courses, transport, abonnements…)', montant: 0, cat: 'autre', qui: 'commun' }; S.charges.push(c); }
+    c.montant = v;
+  }
+  sauver(); rafraichir();
+}
+
 function ongletBudget() {
   const nb = S.foyer === 'solo' ? 1 : 2;
   const colonnes = [0, 1].slice(0, nb).map(i => colonnePersonne(i)).join('');
   return `<div class="grid-2">
   <div>
     <div class="card">
-      <div class="card-title"><h2>💶 Revenus</h2></div>
+      <div class="card-title"><h2>Revenus</h2></div>
       ${aide('Saisis ton salaire <b>brut</b> mensuel : le net est calculé avec le taux de cotisations de ton statut (environ 22 % non-cadre, 25 % cadre). Si tu connais ton taux exact, choisis « Taux personnalisé ».')}
       <div class="cols ${nb > 1 ? 'two' : ''}">${colonnes}</div>
     </div>
     ${carteAides()}
     ${carteDepenses()}
     <div class="card">
-      <div class="card-title"><h2>📈 Épargne programmée</h2><button class="btn small ghost" data-action="tab" data-tab="patrimoine">Modifier dans Patrimoine →</button></div>
+      <div class="card-title"><h2>Épargne programmée</h2><button class="btn small ghost" data-action="tab" data-tab="patrimoine">Modifier dans Patrimoine →</button></div>
       <div id="res-epargne"></div>
     </div>
   </div>
   <div class="sticky-col">
-    <div class="card highlight"><div class="card-title"><h2>📊 Flux mensuels</h2></div><div id="res-flux"></div></div>
-    <div class="card"><div class="card-title"><h2>🧭 Où va ton argent</h2></div><div id="res-repartition"></div></div>
-    <div class="card"><div class="card-title"><h2>🧾 Impôt sur le revenu</h2></div><div id="res-impot"></div></div>
+    <div class="card highlight"><div class="card-title"><h2>Flux mensuels</h2></div><div id="res-flux"></div></div>
+    <div class="card"><div class="card-title"><h2>Où va ton argent</h2></div><div id="res-repartition"></div></div>
+    <div class="card"><div class="card-title"><h2>Impôt sur le revenu</h2></div><div id="res-impot"></div></div>
   </div></div>`;
 }
 
@@ -1096,7 +1218,7 @@ function carteAides() {
       <div class="calc" data-calc="rsa${i}"></div>
     </div>`;
   };
-  return `<div class="card"><div class="card-title"><h2>🎁 Aides (CAF)</h2><a class="small" href="https://wwwd.caf.fr/wps/portal/caffr/aidesetdemarches/mesdemarches/faireunesimulation" target="_blank" rel="noopener">Simulateur officiel CAF ↗</a></div>
+  return `<div class="card"><div class="card-title"><h2>Aides (CAF)</h2><a class="small" href="https://wwwd.caf.fr/wps/portal/caffr/aidesetdemarches/mesdemarches/faireunesimulation" target="_blank" rel="noopener">Simulateur officiel CAF ↗</a></div>
     ${aide('L\'APL dépend de ta zone, de ton loyer et de tes revenus des 12 derniers mois : le calcul exact n\'est pas reproductible ici, saisis le montant que te verse la CAF (ou celui du simulateur officiel). La prime d\'activité est estimée avec le barème officiel (avril 2026, SMIC de décembre 2026) ; le montant réel se calcule sur un trimestre.')}
     <div class="cols ${unites.length > 1 ? 'two' : ''}">${unites.map(bloc).join('')}</div></div>`;
 }
@@ -1109,7 +1231,7 @@ function carteDepenses() {
     ${tdSelect(`charges.${i}.cat`, cats)}
     ${coloc ? tdSelect(`charges.${i}.qui`, optionsQui(true), { rerender: false }) : ''}
     <td class="tight"><button class="icon-btn" data-action="del" data-list="charges" data-index="${i}" title="Supprimer">✖</button></td></tr>`).join('');
-  return `<div class="card"><div class="card-title"><h2>🛒 Dépenses mensuelles</h2><button class="btn small" data-action="add-charge">＋ Ajouter</button></div>
+  return `<div class="card"><div class="card-title"><h2>Dépenses mensuelles</h2><button class="btn small" data-action="add-charge">＋ Ajouter</button></div>
     ${aide('Une ligne par dépense : loyer, énergie, assurance, abonnements, courses… La catégorie « Loyer » disparaît automatiquement du budget « après achat » si tu actives le projet immobilier. Pour une dépense annuelle, divise-la par 12.')}
     <div class="table-scroll"><table><tr><th>Dépense</th><th>€ / mois</th><th>Catégorie</th>${coloc ? '<th>Payé par</th>' : ''}<th class="tight"></th></tr>${lignes}
     <tr class="total"><td>Total</td><td class="num" data-calc="totalCharges" colspan="${coloc ? 4 : 3}"></td></tr></table></div></div>`;
@@ -1126,19 +1248,19 @@ function tableauFlux() {
   const val = (getter, lab, b) => getter(b).filter(l => l.label === lab).reduce((s, l) => s + l.v, 0);
   let h = `<div class="table-scroll"><table><tr><th>Poste</th>${th}</tr>`;
   h += `<tr class="section"><td colspan="${colonnes.length + 1}">Revenus</td></tr>`;
-  union(b => b.lignesRevenus).forEach(lab => { h += `<tr class="indent"><td>${esc(lab)}</td>${colonnes.map(c => `<td class="num pos">${fmt2(val(b => b.lignesRevenus, lab, c.b))}</td>`).join('')}</tr>`; });
-  h += `<tr><td><b>Total revenus</b></td>${colonnes.map(c => `<td class="num pos"><b>${fmt2(c.b.revenus)}</b></td>`).join('')}</tr>`;
-  h += `<tr><td><b>− Impôt sur le revenu</b></td>${colonnes.map(c => `<td class="num neg">${moins(c.b.impots)}</td>`).join('')}</tr>`;
+  union(b => b.lignesRevenus).forEach(lab => { h += `<tr class="indent"><td>${esc(lab)}</td>${colonnes.map(c => `<td class="num">${fmt2(val(b => b.lignesRevenus, lab, c.b))}</td>`).join('')}</tr>`; });
+  h += `<tr><td><b>Total revenus</b></td>${colonnes.map(c => `<td class="num"><b>${fmt2(c.b.revenus)}</b></td>`).join('')}</tr>`;
+  h += `<tr><td><b>− Impôt sur le revenu</b></td>${colonnes.map(c => `<td class="num">${moins(c.b.impots)}</td>`).join('')}</tr>`;
   h += `<tr class="section"><td colspan="${colonnes.length + 1}">Dépenses</td></tr>`;
   if (colonnes.some(c => c.b.logementImmo)) {
-    const L = k => colonnes.map(c => `<td class="num neg">${c.b.logementImmo ? moins(c.b.logementImmo[k]) : '—'}</td>`).join('');
+    const L = k => colonnes.map(c => `<td class="num">${c.b.logementImmo ? moins(c.b.logementImmo[k]) : '—'}</td>`).join('');
     h += `<tr class="indent"><td>Crédit immobilier</td>${L('credit')}</tr><tr class="indent"><td>Assurance emprunteur</td>${L('assurance')}</tr><tr class="indent"><td>Copropriété</td>${L('copro')}</tr><tr class="indent"><td>Taxe foncière (÷ 12)</td>${L('tf')}</tr>`;
   }
-  union(b => b.lignesCharges).forEach(lab => { h += `<tr class="indent"><td>${esc(lab)}</td>${colonnes.map(c => { const v = val(b => b.lignesCharges, lab, c.b); const present = c.b.lignesCharges.some(l => l.label === lab); return `<td class="num neg">${present ? moins(v) : '—'}</td>`; }).join('')}</tr>`; });
-  h += `<tr><td><b>Total dépenses</b></td>${colonnes.map(c => `<td class="num neg"><b>${moins(c.b.charges)}</b></td>`).join('')}</tr>`;
+  union(b => b.lignesCharges).filter(lab => colonnes.some(c => Math.abs(val(b => b.lignesCharges, lab, c.b)) > 0.004)).forEach(lab => { h += `<tr class="indent"><td>${esc(lab)}</td>${colonnes.map(c => { const v = val(b => b.lignesCharges, lab, c.b); const present = c.b.lignesCharges.some(l => l.label === lab); return `<td class="num">${present ? moins(v) : '—'}</td>`; }).join('')}</tr>`; });
+  h += `<tr><td><b>Total dépenses</b></td>${colonnes.map(c => `<td class="num"><b>${moins(c.b.charges)}</b></td>`).join('')}</tr>`;
   h += `<tr><td><b>= Disponible avant épargne</b></td>${colonnes.map(c => `<td class="num ${signe(c.b.resteAvantEpargne)}"><b>${fmt2(c.b.resteAvantEpargne)}</b></td>`).join('')}</tr>`;
-  h += `<tr><td><b>− Épargne programmée</b></td>${colonnes.map(c => `<td class="num neg">${moins(c.b.epargne)}</td>`).join('')}</tr>`;
-  h += `<tr class="total"><td>= Reste à vivre</td>${colonnes.map(c => `<td class="num reste ${signe(c.b.reste)}">${fmt2(c.b.reste)}</td>`).join('')}</tr>`;
+  h += `<tr><td><b>− Épargne programmée</b></td>${colonnes.map(c => `<td class="num">${moins(c.b.epargne)}</td>`).join('')}</tr>`;
+  h += `<tr class="total resultat"><td>= Reste à vivre</td>${colonnes.map(c => `<td class="num reste ${signe(c.b.reste)}">${fmt2(c.b.reste)}</td>`).join('')}</tr>`;
   h += `<tr><td class="muted small">Taux d'épargne</td>${colonnes.map(c => `<td class="num muted small">${fmtPct(c.b.tauxEpargne)}</td>`).join('')}</tr>`;
   if (colonnes.some(c => c.b.endettement !== null)) h += `<tr><td class="muted small">Taux d'endettement (max 35 %)</td>${colonnes.map(c => `<td class="num small ${c.b.endettement > 0.35 ? 'neg' : 'pos'}">${c.b.endettement !== null ? fmtPct(c.b.endettement) : '—'}</td>`).join('')}</tr>`;
   h += `</table></div>`;
@@ -1203,19 +1325,19 @@ function ongletPatrimoine() {
   const optComptes = S.comptes.map(c => [c.id, c.nom]);
   const evts = S.evenements.map((e, i) => `<tr>${tdTexte(`evenements.${i}.nom`)}${tdNum(`evenements.${i}.montant`)}${tdTexte(`evenements.${i}.date`, { type: 'month' })}${tdSelect(`evenements.${i}.compte`, optComptes)}<td class="tight"><button class="icon-btn" data-action="del" data-list="evenements" data-index="${i}">✖</button></td></tr>`).join('');
   return `
-  <div class="card highlight"><div class="card-title"><h2>🏦 Patrimoine aujourd'hui</h2><span class="muted small" data-calc="dateJour"></span></div><div id="res-patrimoine"></div></div>
-  <div class="card"><div class="card-title"><h2>💰 Comptes & placements</h2><button class="btn small" data-action="add-compte">＋ Ajouter un compte</button></div>
+  <div class="card highlight"><div class="card-title"><h2>Patrimoine aujourd'hui</h2><span class="muted small" data-calc="dateJour"></span></div><div id="res-patrimoine"></div></div>
+  <div class="card"><div class="card-title"><h2>Comptes & placements</h2><button class="btn small" data-action="add-compte">＋ Ajouter un compte</button></div>
     ${aide('Le <b>type</b> fixe la fiscalité appliquée aux gains dans les projections : livrets réglementés exonérés, PEA de plus de 5 ans à 18,6 % de prélèvements sociaux, compte-titres et crypto à 31,4 % (flat tax 2026), PEL à 30 %, PER imposé à la sortie. « Virement externe » = argent versé par quelqu\'un d\'autre (parents, employeur…) qui ne sort pas de ton budget. Le rendement est annuel, avant impôts : reste prudent pour les actions (5 à 7 % par an en moyenne sur longue période, avec de fortes variations).')}
     <div class="table-scroll"><table><tr><th>Nom</th><th>Type</th><th class="tight">Groupe</th>${multi ? '<th>Titulaire</th>' : ''}<th>Solde (€)</th><th>Versement perso (€/mois)</th><th>Virement externe (€/mois)</th><th>Rendement (%/an)</th><th class="tight"></th></tr>${lignes}</table></div>
   </div>
   <div class="cols two">
-    <div class="card"><div class="card-title"><h2>🎁 Biens & objets de valeur</h2><button class="btn small" data-action="add-bien">＋ Ajouter</button></div>
+    <div class="card"><div class="card-title"><h2>Biens & objets de valeur</h2><button class="btn small" data-action="add-bien">＋ Ajouter</button></div>
       <table><tr><th>Bien</th><th>Valeur (€)</th>${multi ? '<th>Propriétaire</th>' : ''}<th class="tight"></th></tr>${biens}</table></div>
-    <div class="card"><div class="card-title"><h2>✈️ Dépenses futures / exceptionnelles</h2><button class="btn small" data-action="add-event">＋ Ajouter</button></div>
+    <div class="card"><div class="card-title"><h2>Dépenses futures / exceptionnelles</h2><button class="btn small" data-action="add-event">＋ Ajouter</button></div>
       ${aide('Vacances, voiture, mariage… Le montant sera retiré du compte choisi au mois indiqué dans les projections.')}
       <table><tr><th>Dépense</th><th>Montant (€)</th><th>Mois</th><th>Compte débité</th><th class="tight"></th></tr>${evts}</table></div>
   </div>
-  <div class="card"><div class="card-title"><h2>📊 Projection du patrimoine</h2></div>
+  <div class="card"><div class="card-title"><h2>Projection du patrimoine</h2></div>
     <div class="controls">
       ${champSelect('Horizon', 'hypotheses.horizon', [[5, '5 ans'], [10, '10 ans'], [20, '20 ans'], [30, '30 ans'], [40, '40 ans']], { type: 'num' })}
       ${champNum('Inflation supposée', 'hypotheses.inflation', { unit: '%/an' })}
@@ -1301,7 +1423,7 @@ function tableauProjection() {
 function ongletImmo() {
   const im = S.immo;
   const actif = !!im.actif;
-  const entete = `<div class="card highlight"><div class="card-title"><h2>🏡 Projet immobilier</h2>${champCheck('<b>Activer le projet</b>', 'immo.actif', { rerender: true })}</div>
+  const entete = `<div class="card highlight"><div class="card-title"><h2>Projet immobilier</h2>${champCheck('<b>Activer le projet</b>', 'immo.actif', { rerender: true })}</div>
     ${aide('Renseigne le bien visé et ton financement. L\'appli compare les durées de prêt, vérifie la règle des 35 % d\'endettement (assurance comprise) et la durée maximale de 25 ans fixées par le HCSF, et te dit quand ton apport sera prêt.')}
     ${actif ? '' : '<p class="muted">Coche « Activer le projet » pour simuler un achat. Tant qu\'il est désactivé, il n\'a aucun effet sur ton budget ni sur tes projections.</p>'}</div>`;
   if (!actif) return entete;
@@ -1331,7 +1453,7 @@ function ongletImmo() {
     </div></div>
   </div><div class="sticky-col">
     <div class="card highlight"><div class="card-title"><h2>Plan de financement</h2></div><div id="res-financement"></div></div>
-    <div class="card"><div class="card-title"><h2>🎯 Quand ton apport sera prêt</h2></div><div id="res-apport"></div></div>
+    <div class="card"><div class="card-title"><h2>Quand ton apport sera prêt</h2></div><div id="res-apport"></div></div>
   </div></div>
   <div class="card"><div class="card-title"><h2>Comparatif des durées</h2><span class="small muted">Clique sur une ligne pour la retenir</span></div><div id="res-durees"></div></div>
   <div class="card"><div class="card-title"><h2>Évolution année par année</h2></div><div id="res-amortissement"></div></div>`;
@@ -1405,7 +1527,7 @@ function ongletHypotheses() {
   const P = PARAMS;
   const ligne = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td><td class="small muted">${c || ''}</td></tr>`;
   return `<div class="grid-2"><div>
-  <div class="card"><div class="card-title"><h2>📚 Chiffres utilisés (${P.miseAJour})</h2></div><table>
+  <div class="card"><div class="card-title"><h2>Chiffres utilisés (${P.miseAJour})</h2></div><table>
     <tr class="section"><td colspan="3">Salaire</td></tr>
     ${ligne('Cotisations salariales non-cadre / cadre', '22 % / 25 %', 'Ordres de grandeur 2026 ; choisis « taux personnalisé » pour ta fiche de paie')}
     ${ligne('SMIC brut mensuel (35 h)', fmt2(P.smic.mensuelBrut), P.smic.source)}
@@ -1427,7 +1549,7 @@ function ongletHypotheses() {
     ${ligne('Règles HCSF', '35 % · 25 ans', 'endettement assurance comprise, durée maximale')}
     ${ligne('Taux moyens crédit 15 / 20 / 25 ans', '3,59 / 3,80 / 3,91 %', P.credit.source)}
   </table></div></div><div>
-  <div class="card"><div class="card-title"><h2>⚠️ Limites du simulateur</h2></div><ul class="small">
+  <div class="card"><div class="card-title"><h2>Limites du simulateur</h2></div><ul class="small">
     <li>Le salaire net est estimé avec un taux moyen de cotisations : ta fiche de paie fait foi.</li>
     <li>L'APL n'est pas calculée : son calcul dépend de la zone, du loyer plafond et de tes revenus de N−2. Utilise le simulateur CAF.</li>
     <li>La prime d'activité et le RSA sont estimés pour un foyer sans enfant, revenus stables sur le trimestre.</li>
@@ -1435,7 +1557,7 @@ function ongletHypotheses() {
     <li>Les projections supposent des rendements constants : en réalité, les marchés montent et baissent.</li>
     <li>Ce simulateur est pédagogique : il ne remplace pas un conseiller financier, un notaire ou la CAF.</li>
   </ul></div>
-  <div class="card"><div class="card-title"><h2>💾 Mes données</h2></div>
+  <div class="card"><div class="card-title"><h2>Mes données</h2></div>
     <p class="small">Tout est enregistré <b>uniquement dans ce navigateur</b>, automatiquement, à chaque saisie. Rien n'est envoyé sur Internet. Pense à exporter une sauvegarde si tu changes d'ordinateur.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" data-action="export-json">⬇️ Exporter tous mes profils</button>
@@ -1454,12 +1576,12 @@ function rafraichir() {
   // KPI
   const K = R.kpi;
   document.getElementById('kpis').innerHTML = `
-    <div class="kpi"><div class="lbl">Revenus nets</div><div class="val pos">${fmtE(K.revenus)}</div><div class="sub">par mois, avant impôt, aides comprises</div></div>
+    <div class="kpi"><div class="lbl">Revenus nets</div><div class="val">${fmtE(K.revenus)}</div><div class="sub">par mois, avant impôt, aides comprises</div></div>
     <div class="kpi"><div class="lbl">Impôt</div><div class="val">${fmtE(K.impots)}</div><div class="sub">prélevé par mois</div></div>
-    <div class="kpi"><div class="lbl">Dépenses</div><div class="val neg">${fmtE(K.charges)}</div><div class="sub">par mois</div></div>
-    <div class="kpi"><div class="lbl">Épargne</div><div class="val" style="color:var(--c-verse)">${fmtE(K.epargne)}</div><div class="sub">programmée par mois</div></div>
+    <div class="kpi"><div class="lbl">Dépenses</div><div class="val">${fmtE(K.charges)}</div><div class="sub">par mois</div></div>
+    <div class="kpi"><div class="lbl">Épargne</div><div class="val">${fmtE(K.epargne)}</div><div class="sub">programmée par mois</div></div>
     <div class="kpi main"><div class="lbl">Reste à vivre</div><div class="val ${signe(K.reste)}">${fmtE(K.reste)}</div><div class="sub">après épargne</div></div>
-    <div class="kpi"><div class="lbl">Patrimoine</div><div class="val" style="color:var(--text-title)">${fmtE(K.patrimoine)}</div><div class="sub">aujourd'hui</div></div>`;
+    <div class="kpi"><div class="lbl">Patrimoine</div><div class="val">${fmtE(K.patrimoine)}</div><div class="sub">aujourd'hui</div></div>`;
   document.getElementById('alertes').innerHTML = R.avertissements.map(a => `<div class="alerte">⚠️ ${esc(a)}</div>`).join('');
   const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
   if (onglet === 'budget') { put('res-flux', tableauFlux()); put('res-repartition', repartition()); put('res-impot', carteImpot()); put('res-epargne', listeEpargne()); }
@@ -1481,6 +1603,14 @@ function rafraichir() {
   calc.totalCharges = fmt2(S.charges.reduce((s, c) => s + num(c.montant), 0)) + ' / mois';
   calc.dateJour = 'au ' + new Date().toLocaleDateString('fr-FR');
   if (R.immo) calc.notaire = `≈ ${fmtE(R.immo.notaire)}`;
+  if (store.onboarding && R.budgets[0]) {
+    const b = R.budgets[0], pr = R.prestations[0];
+    const vide = b.revenus <= 0 && b.charges <= 0;
+    const rp = R.revs[0];
+    calc.obConv = (store.obMode || 'brut') === 'brut' ? (rp.brutM > 0 ? `≈ ${fmtE(rp.netSalM)} net avant impôt` : 'avant impôt et cotisations') : (rp.brutM > 0 ? `≈ ${fmtE(rp.brutM)} brut` : 'le montant sur ta fiche de paie, avant impôt');
+    calc.obReste = vide ? '—' : `<span class="${signe(b.resteAvantEpargne)}">${fmtE(b.resteAvantEpargne)}</span>`;
+    calc.obDetail = vide ? 'par mois, une fois tes dépenses payées' : `par mois après ${fmtE(b.impots)} d'impôt${pr.ppa > 0 ? ` et avec ${fmtE(pr.ppa)} de prime d'activité` : ''}`;
+  }
   document.querySelectorAll('[data-calc]').forEach(el => { el.innerHTML = calc[el.dataset.calc] ?? ''; });
 }
 
@@ -1518,7 +1648,7 @@ function ajouter(liste) {
 }
 
 function nomLibre(base) { let n = base, k = 2; while (store.profiles[n]) n = `${base} (${k++})`; return n; }
-function changerProfil(nom) { store.current = nom; S = store.profiles[nom]; sauver(); rendreTout(); }
+function changerProfil(nom) { store.current = nom; S = store.profiles[nom]; menuOuvert = false; sauver(); rendreTout(); }
 
 function action(btn) {
   const a = btn.dataset.action;
@@ -1548,6 +1678,9 @@ function action(btn) {
     case 'export-json': exporterJSON(); break;
     case 'import-json': importerJSON(); break;
     case 'export-pdf': exporterPDF(); break;
+    case 'ob-mode': store.obMode = btn.dataset.mode; sauver(); rendreTout(); break;
+    case 'ob-close': store.onboarding = false; sauver(); rendreTout(); break;
+    case 'ob-exemple': { store.onboarding = false; const nom = nomLibre('Exemple'); store.profiles[nom] = normaliser(etatExemple()); changerProfil(nom); break; }
   }
 }
 
@@ -1595,6 +1728,7 @@ function exporterPDF() {
     <h2>3. Patrimoine aujourd'hui</h2>${cartePatrimoine().replace('class="big-number"', 'style="font-size:20px;font-weight:bold;color:#15803d"')}
     <h2>4. Projection à ${H} ans</h2>${graphique()}${tableauProjection()}
     ${r.immo ? `<h2>5. Projet immobilier</h2>${carteFinancement()}${carteDurees()}<h3>Apport</h3>${carteApport().replace(/<button[^>]*>.*?<\/button>/g, '')}` : ''}
+    <p class="small" style="text-align:center;margin-top:24px">Simulateur gratuit. Pour soutenir le projet : https://ko-fi.com/thibautwilliam</p>
     <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
   w.document.open(); w.document.write(html); w.document.close();
   onglet = ancienOnglet;
@@ -1605,15 +1739,22 @@ function demarrer() {
   charger();
   const h = (location.hash || '').replace('#', '');
   if (['couple', 'coloc', 'solo'].includes(h)) { S.foyer = h; history.replaceState(null, '', location.pathname); }
-  document.addEventListener('input', e => { const el = e.target.closest('[data-path]'); if (!el || el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'month') return; surChangement(el, false); });
+  document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.ob) { saisieDemarrage(e.target); return; } const el = e.target.closest('[data-path]'); if (!el || el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'month') return; surChangement(el, false); });
   document.addEventListener('change', e => {
     if (e.target.id === 'sel-profil') { changerProfil(e.target.value); return; }
     if (e.target.id === 'chk-guide') { store.guide = e.target.checked; sauver(); document.body.classList.toggle('guide', store.guide); return; }
+    if (e.target.dataset && e.target.dataset.obStatut !== undefined) { S.personnes[0].statut = e.target.value; sauver(); rafraichir(); return; }
+    if (e.target.id === 'sel-theme') { store.theme = e.target.value; sauver(); rendreTout(); return; }
     const el = e.target.closest('[data-path]'); if (!el) return;
     if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'month') { surChangement(el, el.dataset.rerender !== undefined); return; }
     if (el.dataset.rerender !== undefined) rendreTout(); // texte (prénom) : on reconstruit une fois la saisie terminée
   });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (b) { e.preventDefault(); action(b); } });
+  document.addEventListener('click', e => {
+    const menu = document.getElementById('menu');
+    if (menu && menu.open && !e.target.closest('#menu')) { menu.open = false; menuOuvert = false; }
+    const b = e.target.closest('[data-action]'); if (b) { e.preventDefault(); action(b); }
+  });
+  document.addEventListener('toggle', e => { if (e.target.id === 'menu') menuOuvert = e.target.open; }, true);
   rendreTout();
 }
 document.addEventListener('DOMContentLoaded', demarrer);
