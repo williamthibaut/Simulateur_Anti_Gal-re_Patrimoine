@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- © 2026 Thibaut William — Simulateur AntiGalère. Tous droits réservés. Toute reproduction, même partielle, est interdite sans autorisation écrite de l'auteur (Code de la propriété intellectuelle, art. L122-4 et L335-2). -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -211,6 +212,41 @@ footer { margin: 20px 0 6px; font-size: 12px; color: var(--text-soft); text-alig
 .ob-grid .field select.mini-select { width: auto; display: inline-block; padding: 2px 6px; margin-right: 6px; background: var(--input-bg); }
 .ob-grid .field .calc { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 
+/* ===== Guide pas à pas ===== */
+.tabs { align-items: center; }
+.tabs-spacer { flex: 1; }
+.tabs button.tab-aide { border: 1px solid #eab308; border-radius: 999px; padding: 5px 12px; margin: 0 0 6px 6px; font-size: 13px; color: var(--text-main); background: rgba(250, 204, 21, .12); border-bottom: 1px solid #eab308; }
+.tabs button.tab-aide:hover { background: rgba(250, 204, 21, .25); }
+.tabs button.tab-aide.principal { background: #facc15; color: #422006; border-color: #facc15; }
+#guide-fond { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); z-index: 900; display: none; }
+#guide-spot { position: absolute; z-index: 900; border-radius: 12px; pointer-events: none; display: none;
+  box-shadow: 0 0 0 4px #facc15, 0 0 0 9px rgba(250, 204, 21, .35), 0 0 0 9999px rgba(15, 23, 42, .55); transition: top .3s, left .3s, width .3s, height .3s; }
+#guide-bulle { position: fixed; z-index: 950; width: 440px; max-width: calc(100vw - 24px); max-height: calc(100vh - 40px); overflow: auto; bottom: 20px; right: 20px;
+  background: var(--card-bg); color: var(--text-main); border: 2px solid #facc15; border-radius: 14px; padding: 14px 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+#guide-bulle.gauche { right: auto; left: 20px; }
+#guide-bulle.centre { right: auto; left: 50%; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 560px; }
+#guide-bulle h3 { font-size: 1.05rem; margin: 8px 0 6px; color: var(--text-title); }
+#guide-bulle .g-body { font-size: 13.5px; line-height: 1.5; }
+#guide-bulle .g-body ul, #guide-bulle .g-body ol { padding-left: 18px; margin: 6px 0; }
+#guide-bulle .g-body li { margin: 3px 0; }
+#guide-bulle .g-body p { margin: 6px 0; }
+.g-head { display: flex; justify-content: space-between; align-items: center; }
+.g-step { font-size: 11.5px; font-weight: 700; color: #a16207; text-transform: uppercase; letter-spacing: .4px; }
+.g-close { background: transparent; border: none; font-size: 16px; color: var(--text-soft); padding: 2px 6px; }
+.g-bar { height: 4px; background: var(--table-header); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.g-bar div { height: 100%; background: #facc15; transition: width .3s; }
+.g-action { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 4px; padding: 10px; background: rgba(250, 204, 21, .12); border-radius: 8px; }
+.g-action .btn { align-self: flex-start; }
+.g-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.g-nav .btn[disabled] { opacity: .4; cursor: default; }
+.g-note { font-size: 11.5px; color: var(--text-soft); border-top: 1px dashed var(--border-color); padding-top: 6px; margin-top: 8px; }
+@media (max-width: 640px) {
+  #guide-bulle, #guide-bulle.gauche { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; }
+  #guide-bulle.centre { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; }
+  .tabs-spacer { display: none; }
+}
+@media print { #guide-bulle, #guide-spot, #guide-fond { display: none !important; } }
+
 </style>
 </head>
 <body>
@@ -224,10 +260,13 @@ footer { margin: 20px 0 6px; font-size: 12px; color: var(--text-soft); text-alig
     <button data-action="tab" data-tab="patrimoine">Patrimoine & projections</button>
     <button data-action="tab" data-tab="immo">Projet immobilier</button>
     <button data-action="tab" data-tab="hypotheses">Hypothèses & sources</button>
+    <span class="tabs-spacer"></span>
+    <button class="tab-aide" data-action="guide-page" title="Explications pas à pas sur cette page">❓ Aide sur cette page</button>
+    <button class="tab-aide principal" data-action="guide-parcours" title="De la paie à l'investissement, étape par étape">🎓 Guide complet</button>
   </nav>
   <div class="alertes" id="alertes"></div>
   <main id="app"></main>
-  <footer>Simulateur pédagogique : les montants sont des estimations et ne remplacent ni ta fiche de paie, ni ton avis d'impôt, ni la CAF. Tes données restent dans ton navigateur.<br>Le simulateur est gratuit et sans publicité. S'il t'aide, tu peux <a href="https://ko-fi.com/thibautwilliam" target="_blank" rel="noopener">m'offrir un café sur Ko-fi ☕</a>.</footer>
+  <footer>Simulateur pédagogique : les montants sont des estimations et ne remplacent ni ta fiche de paie, ni ton avis d'impôt, ni la CAF. Tes données restent dans ton navigateur.<br>Le simulateur est gratuit et sans publicité. S'il t'aide, tu peux <a href="https://ko-fi.com/thibautwilliam" target="_blank" rel="noopener">m'offrir un café sur Ko-fi ☕</a>.<br>© 2026 Thibaut William — Simulateur AntiGalère. Tous droits réservés : reproduction, copie ou redistribution du code interdites sans autorisation.</footer>
 </div>
 <script>
 /* =====================================================================
@@ -1035,6 +1074,7 @@ function rendreTout() {
   app.innerHTML = onglet === 'budget' ? ongletBudget() : onglet === 'patrimoine' ? ongletPatrimoine() : onglet === 'immo' ? ongletImmo() : ongletHypotheses();
   rafraichir();
   window.scrollTo(0, y);
+  if (typeof guideApresRendu === 'function') guideApresRendu();
 }
 
 let menuOuvert = false;
@@ -1120,6 +1160,7 @@ function carteDemarrage() {
     <div class="ob-actions">
       <button class="btn" data-action="ob-close">Affiner mon budget →</button>
       <button class="btn ghost" data-action="ob-exemple">Voir un exemple complet</button>
+      <button class="btn ghost" data-action="guide-parcours">🎓 Suivre le guide pas à pas</button>
       <span class="small muted">Impôt et prime d'activité estimés automatiquement (barèmes 2026).</span>
     </div>
   </div>`;
@@ -1148,22 +1189,22 @@ function ongletBudget() {
   const colonnes = [0, 1].slice(0, nb).map(i => colonnePersonne(i)).join('');
   return `<div class="grid-2">
   <div>
-    <div class="card">
+    <div class="card" data-tour="revenus">
       <div class="card-title"><h2>Revenus</h2></div>
       ${aide('Saisis ton salaire <b>brut</b> mensuel : le net est calculé avec le taux de cotisations de ton statut (environ 22 % non-cadre, 25 % cadre). Si tu connais ton taux exact, choisis « Taux personnalisé ».')}
       <div class="cols ${nb > 1 ? 'two' : ''}">${colonnes}</div>
     </div>
     ${carteAides()}
     ${carteDepenses()}
-    <div class="card">
+    <div class="card" data-tour="epargne-prog">
       <div class="card-title"><h2>Épargne programmée</h2><button class="btn small ghost" data-action="tab" data-tab="patrimoine">Modifier dans Patrimoine →</button></div>
       <div id="res-epargne"></div>
     </div>
   </div>
   <div class="sticky-col">
-    <div class="card highlight"><div class="card-title"><h2>Flux mensuels</h2></div><div id="res-flux"></div></div>
-    <div class="card"><div class="card-title"><h2>Où va ton argent</h2></div><div id="res-repartition"></div></div>
-    <div class="card"><div class="card-title"><h2>Impôt sur le revenu</h2></div><div id="res-impot"></div></div>
+    <div class="card highlight" data-tour="flux"><div class="card-title"><h2>Flux mensuels</h2></div><div id="res-flux"></div></div>
+    <div class="card" data-tour="repartition"><div class="card-title"><h2>Où va ton argent</h2></div><div id="res-repartition"></div></div>
+    <div class="card" data-tour="impot"><div class="card-title"><h2>Impôt sur le revenu</h2></div><div id="res-impot"></div></div>
   </div></div>`;
 }
 
@@ -1173,7 +1214,7 @@ function colonnePersonne(i) {
   const statuts = [['noncadre', 'Non-cadre (≈ 22 %)'], ['cadre', 'Cadre (≈ 25 %)'], ['perso', 'Taux personnalisé']];
   const types = Object.entries(PARAMS.micro.types).map(([k, t]) => [k, t.label]);
   return `<div class="person-col ${i ? 'p2' : ''}">
-    <div class="fields">
+    <div class="fields" ${i ? '' : 'data-tour="salaire"'}>
       ${champTexte('Prénom', `${p}.nom`, { rerender: true })}
       ${champSelect('Statut', `${p}.statut`, statuts, { rerender: true })}
       ${per.statut === 'perso' ? champNum('Cotisations salariales', `${p}.tauxCotisPerso`, { unit: '%' }) : ''}
@@ -1183,13 +1224,13 @@ function colonnePersonne(i) {
       ${champNum('Chômage / pension', `${p}.revenusImposables`, { unit: '€/mois' })}
       ${champNum('Autres revenus non imposables', `${p}.revenusNonImposables`, { unit: '€/mois' })}
     </div>
-    <div class="sub-section"><h3>Prélèvement à la source</h3>
+    <div class="sub-section" ${i ? '' : 'data-tour="pas"'}><h3>Prélèvement à la source</h3>
       <div class="fields">
         ${champSelect('Taux appliqué', `${p}.pasMode`, [['auto', 'Calculé automatiquement'], ['manuel', 'Mon taux (fiche de paie)']], { rerender: true, calc: `pas${i}` })}
         ${per.pasMode === 'manuel' ? champNum('Taux de prélèvement', `${p}.pasTaux`, { unit: '%' }) : ''}
       </div>
     </div>
-    <div class="sub-section"><h3>${champCheck('Micro-entreprise', `${p}.micro.actif`, { rerender: true })}</h3>
+    <div class="sub-section" ${i ? '' : 'data-tour="micro"'}><h3>${champCheck('Micro-entreprise', `${p}.micro.actif`, { rerender: true })}</h3>
       ${per.micro.actif ? `<div class="fields">
         ${champNum('Chiffre d\'affaires annuel', `${p}.micro.ca`, { unit: '€/an', calc: `micro${i}` })}
         ${champSelect('Activité', `${p}.micro.type`, types)}
@@ -1218,7 +1259,7 @@ function carteAides() {
       <div class="calc" data-calc="rsa${i}"></div>
     </div>`;
   };
-  return `<div class="card"><div class="card-title"><h2>Aides (CAF)</h2><a class="small" href="https://wwwd.caf.fr/wps/portal/caffr/aidesetdemarches/mesdemarches/faireunesimulation" target="_blank" rel="noopener">Simulateur officiel CAF ↗</a></div>
+  return `<div class="card" data-tour="aides"><div class="card-title"><h2>Aides (CAF)</h2><a class="small" href="https://wwwd.caf.fr/wps/portal/caffr/aidesetdemarches/mesdemarches/faireunesimulation" target="_blank" rel="noopener">Simulateur officiel CAF ↗</a></div>
     ${aide('L\'APL dépend de ta zone, de ton loyer et de tes revenus des 12 derniers mois : le calcul exact n\'est pas reproductible ici, saisis le montant que te verse la CAF (ou celui du simulateur officiel). La prime d\'activité est estimée avec le barème officiel (avril 2026, SMIC de décembre 2026) ; le montant réel se calcule sur un trimestre.')}
     <div class="cols ${unites.length > 1 ? 'two' : ''}">${unites.map(bloc).join('')}</div></div>`;
 }
@@ -1231,7 +1272,7 @@ function carteDepenses() {
     ${tdSelect(`charges.${i}.cat`, cats)}
     ${coloc ? tdSelect(`charges.${i}.qui`, optionsQui(true), { rerender: false }) : ''}
     <td class="tight"><button class="icon-btn" data-action="del" data-list="charges" data-index="${i}" title="Supprimer">✖</button></td></tr>`).join('');
-  return `<div class="card"><div class="card-title"><h2>Dépenses mensuelles</h2><button class="btn small" data-action="add-charge">＋ Ajouter</button></div>
+  return `<div class="card" data-tour="depenses"><div class="card-title"><h2>Dépenses mensuelles</h2><button class="btn small" data-action="add-charge" data-tour="add-charge">＋ Ajouter</button></div>
     ${aide('Une ligne par dépense : loyer, énergie, assurance, abonnements, courses… La catégorie « Loyer » disparaît automatiquement du budget « après achat » si tu actives le projet immobilier. Pour une dépense annuelle, divise-la par 12.')}
     <div class="table-scroll"><table><tr><th>Dépense</th><th>€ / mois</th><th>Catégorie</th>${coloc ? '<th>Payé par</th>' : ''}<th class="tight"></th></tr>${lignes}
     <tr class="total"><td>Total</td><td class="num" data-calc="totalCharges" colspan="${coloc ? 4 : 3}"></td></tr></table></div></div>`;
@@ -1325,23 +1366,24 @@ function ongletPatrimoine() {
   const optComptes = S.comptes.map(c => [c.id, c.nom]);
   const evts = S.evenements.map((e, i) => `<tr>${tdTexte(`evenements.${i}.nom`)}${tdNum(`evenements.${i}.montant`)}${tdTexte(`evenements.${i}.date`, { type: 'month' })}${tdSelect(`evenements.${i}.compte`, optComptes)}<td class="tight"><button class="icon-btn" data-action="del" data-list="evenements" data-index="${i}">✖</button></td></tr>`).join('');
   return `
-  <div class="card highlight"><div class="card-title"><h2>Patrimoine aujourd'hui</h2><span class="muted small" data-calc="dateJour"></span></div><div id="res-patrimoine"></div></div>
-  <div class="card"><div class="card-title"><h2>Comptes & placements</h2><button class="btn small" data-action="add-compte">＋ Ajouter un compte</button></div>
+  <div class="card highlight" data-tour="patrimoine"><div class="card-title"><h2>Patrimoine aujourd'hui</h2><span class="muted small" data-calc="dateJour"></span></div><div id="res-patrimoine"></div></div>
+  <div class="card" data-tour="comptes"><div class="card-title"><h2>Comptes & placements</h2><button class="btn small" data-action="add-compte" data-tour="add-compte">＋ Ajouter un compte</button></div>
     ${aide('Le <b>type</b> fixe la fiscalité appliquée aux gains dans les projections : livrets réglementés exonérés, PEA de plus de 5 ans à 18,6 % de prélèvements sociaux, compte-titres et crypto à 31,4 % (flat tax 2026), PEL à 30 %, PER imposé à la sortie. « Virement externe » = argent versé par quelqu\'un d\'autre (parents, employeur…) qui ne sort pas de ton budget. Le rendement est annuel, avant impôts : reste prudent pour les actions (5 à 7 % par an en moyenne sur longue période, avec de fortes variations).')}
     <div class="table-scroll"><table><tr><th>Nom</th><th>Type</th><th class="tight">Groupe</th>${multi ? '<th>Titulaire</th>' : ''}<th>Solde (€)</th><th>Versement perso (€/mois)</th><th>Virement externe (€/mois)</th><th>Rendement (%/an)</th><th class="tight"></th></tr>${lignes}</table></div>
+    ${S.comptes.length ? '' : '<p class="muted small" style="margin:10px 0 0">Aucun compte pour l\'instant. Clique sur « ＋ Ajouter un compte », ou lance le 🎓 Guide complet pour être accompagné.</p>'}
   </div>
   <div class="cols two">
-    <div class="card"><div class="card-title"><h2>Biens & objets de valeur</h2><button class="btn small" data-action="add-bien">＋ Ajouter</button></div>
+    <div class="card" data-tour="biens"><div class="card-title"><h2>Biens & objets de valeur</h2><button class="btn small" data-action="add-bien">＋ Ajouter</button></div>
       <table><tr><th>Bien</th><th>Valeur (€)</th>${multi ? '<th>Propriétaire</th>' : ''}<th class="tight"></th></tr>${biens}</table></div>
-    <div class="card"><div class="card-title"><h2>Dépenses futures / exceptionnelles</h2><button class="btn small" data-action="add-event">＋ Ajouter</button></div>
+    <div class="card" data-tour="evenements"><div class="card-title"><h2>Dépenses futures / exceptionnelles</h2><button class="btn small" data-action="add-event">＋ Ajouter</button></div>
       ${aide('Vacances, voiture, mariage… Le montant sera retiré du compte choisi au mois indiqué dans les projections.')}
       <table><tr><th>Dépense</th><th>Montant (€)</th><th>Mois</th><th>Compte débité</th><th class="tight"></th></tr>${evts}</table></div>
   </div>
-  <div class="card"><div class="card-title"><h2>Projection du patrimoine</h2></div>
+  <div class="card" data-tour="projection"><div class="card-title"><h2>Projection du patrimoine</h2></div>
     <div class="controls">
       ${champSelect('Horizon', 'hypotheses.horizon', [[5, '5 ans'], [10, '10 ans'], [20, '20 ans'], [30, '30 ans'], [40, '40 ans']], { type: 'num' })}
       ${champNum('Inflation supposée', 'hypotheses.inflation', { unit: '%/an' })}
-      <div>${champCheck('Afficher en euros d\'aujourd\'hui (corrigés de l\'inflation)', 'hypotheses.euroConstant')}</div>
+      <div data-tour="inflation">${champCheck('Afficher en euros d\'aujourd\'hui (corrigés de l\'inflation)', 'hypotheses.euroConstant')}</div>
     </div>
     ${aide('Les gains sont affichés <b>après impôts</b> (ce que tu toucherais en revendant tout à cette date). Le bleu est l\'argent que tu as versé, le vert ce qu\'il a rapporté. Les rendements passés ne garantissent pas les rendements futurs.')}
     <div id="res-graph" class="chart-wrap"></div>
@@ -1374,7 +1416,7 @@ function graphique() {
     return { s, verse, gains, immo, biens, total: verse + gains + immo + biens };
   });
   const W = 860, Hh = 330, ml = 64, mr = 16, mt = 26, mb = 40;
-  const max = Math.max(1, ...series.map(x => x.total));
+  const max = Math.max(1000, ...series.map(x => x.total));
   const pas = (() => { const raw = max / 5; const p10 = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p10).find(m => m >= raw); })();
   const top = Math.ceil(max / pas) * pas;
   const y = v => mt + (Hh - mt - mb) * (1 - v / top);
@@ -1423,13 +1465,13 @@ function tableauProjection() {
 function ongletImmo() {
   const im = S.immo;
   const actif = !!im.actif;
-  const entete = `<div class="card highlight"><div class="card-title"><h2>Projet immobilier</h2>${champCheck('<b>Activer le projet</b>', 'immo.actif', { rerender: true })}</div>
+  const entete = `<div class="card highlight" data-tour="immo-actif"><div class="card-title"><h2>Projet immobilier</h2>${champCheck('<b>Activer le projet</b>', 'immo.actif', { rerender: true })}</div>
     ${aide('Renseigne le bien visé et ton financement. L\'appli compare les durées de prêt, vérifie la règle des 35 % d\'endettement (assurance comprise) et la durée maximale de 25 ans fixées par le HCSF, et te dit quand ton apport sera prêt.')}
     ${actif ? '' : '<p class="muted">Coche « Activer le projet » pour simuler un achat. Tant qu\'il est désactivé, il n\'a aucun effet sur ton budget ni sur tes projections.</p>'}</div>`;
   if (!actif) return entete;
   const multi = S.foyer === 'coloc';
   return entete + `<div class="grid-2"><div>
-    <div class="card"><div class="card-title"><h2>Le bien</h2></div><div class="fields">
+    <div class="card" data-tour="immo-bien"><div class="card-title"><h2>Le bien</h2></div><div class="fields">
       ${champTexte('Date d\'achat prévue', 'immo.dateDebut', { type: 'month' })}
       ${champNum('Prix net vendeur', 'immo.prixNetVendeur', { unit: '€' })}
       ${champNum('Frais d\'agence (à ta charge)', 'immo.fraisAgence', { unit: '€' })}
@@ -1439,7 +1481,7 @@ function ongletImmo() {
       ${champNum('Taxe foncière', 'immo.taxeFonciereAnnuelle', { unit: '€/an' })}
       ${multi ? champSelect('Acheté par', 'immo.qui', optionsQui(true)) : ''}
     </div>${aide('Frais de notaire : environ 7 à 8 % du prix dans l\'ancien (droits de mutation de 5,8 % dans la plupart des départements depuis 2025), 2 à 3 % dans le neuf. Ils se calculent sur le prix hors frais d\'agence.')}</div>
-    <div class="card"><div class="card-title"><h2>Le financement</h2></div><div class="fields">
+    <div class="card" data-tour="immo-fin"><div class="card-title"><h2>Le financement</h2></div><div class="fields">
       ${champNum('Apport personnel', 'immo.apport', { unit: '€' })}
       ${champSelect('Durée retenue', 'immo.duree', [[10, '10 ans'], [15, '15 ans'], [20, '20 ans'], [25, '25 ans']], { type: 'num' })}
       ${champNum('Taux 10 ans', 'immo.taux.10', { unit: '%' })}${champNum('Taux 15 ans', 'immo.taux.15', { unit: '%' })}
@@ -1447,16 +1489,16 @@ function ongletImmo() {
       ${champNum('Assurance emprunteur', 'immo.assurancePct', { unit: '%/an du capital' })}
       ${champNum('Épargne de sécurité à garder', 'immo.matelas', { unit: '€' })}
     </div>${aide(`Taux nominaux hors assurance. Moyennes de décembre 2026 : 3,59 % sur 15 ans, 3,80 % sur 20 ans, 3,91 % sur 25 ans. Ton courtier ou ta banque te donnera ton taux réel. <button class="btn small ghost" data-action="taux-marche">Remettre les taux du marché</button>`)}</div>
-    <div class="card"><div class="card-title"><h2>Revente (pour les projections)</h2></div><div class="fields">
+    <div class="card" data-tour="immo-revente"><div class="card-title"><h2>Revente (pour les projections)</h2></div><div class="fields">
       ${champNum('Évolution du prix du bien', 'immo.revalorisationPct', { unit: '%/an' })}
       ${champNum('Frais de revente (agence…)', 'immo.fraisRevente', { unit: '%' })}
     </div></div>
   </div><div class="sticky-col">
-    <div class="card highlight"><div class="card-title"><h2>Plan de financement</h2></div><div id="res-financement"></div></div>
-    <div class="card"><div class="card-title"><h2>Quand ton apport sera prêt</h2></div><div id="res-apport"></div></div>
+    <div class="card highlight" data-tour="immo-plan"><div class="card-title"><h2>Plan de financement</h2></div><div id="res-financement"></div></div>
+    <div class="card" data-tour="immo-apport"><div class="card-title"><h2>Quand ton apport sera prêt</h2></div><div id="res-apport"></div></div>
   </div></div>
-  <div class="card"><div class="card-title"><h2>Comparatif des durées</h2><span class="small muted">Clique sur une ligne pour la retenir</span></div><div id="res-durees"></div></div>
-  <div class="card"><div class="card-title"><h2>Évolution année par année</h2></div><div id="res-amortissement"></div></div>`;
+  <div class="card" data-tour="immo-durees"><div class="card-title"><h2>Comparatif des durées</h2><span class="small muted">Clique sur une ligne pour la retenir</span></div><div id="res-durees"></div></div>
+  <div class="card" data-tour="immo-amort"><div class="card-title"><h2>Évolution année par année</h2></div><div id="res-amortissement"></div></div>`;
 }
 
 function carteFinancement() {
@@ -1527,7 +1569,7 @@ function ongletHypotheses() {
   const P = PARAMS;
   const ligne = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td><td class="small muted">${c || ''}</td></tr>`;
   return `<div class="grid-2"><div>
-  <div class="card"><div class="card-title"><h2>Chiffres utilisés (${P.miseAJour})</h2></div><table>
+  <div class="card" data-tour="hyp-chiffres"><div class="card-title"><h2>Chiffres utilisés (${P.miseAJour})</h2></div><table>
     <tr class="section"><td colspan="3">Salaire</td></tr>
     ${ligne('Cotisations salariales non-cadre / cadre', '22 % / 25 %', 'Ordres de grandeur 2026 ; choisis « taux personnalisé » pour ta fiche de paie')}
     ${ligne('SMIC brut mensuel (35 h)', fmt2(P.smic.mensuelBrut), P.smic.source)}
@@ -1549,7 +1591,7 @@ function ongletHypotheses() {
     ${ligne('Règles HCSF', '35 % · 25 ans', 'endettement assurance comprise, durée maximale')}
     ${ligne('Taux moyens crédit 15 / 20 / 25 ans', '3,59 / 3,80 / 3,91 %', P.credit.source)}
   </table></div></div><div>
-  <div class="card"><div class="card-title"><h2>Limites du simulateur</h2></div><ul class="small">
+  <div class="card" data-tour="hyp-limites"><div class="card-title"><h2>Limites du simulateur</h2></div><ul class="small">
     <li>Le salaire net est estimé avec un taux moyen de cotisations : ta fiche de paie fait foi.</li>
     <li>L'APL n'est pas calculée : son calcul dépend de la zone, du loyer plafond et de tes revenus de N−2. Utilise le simulateur CAF.</li>
     <li>La prime d'activité et le RSA sont estimés pour un foyer sans enfant, revenus stables sur le trimestre.</li>
@@ -1557,7 +1599,7 @@ function ongletHypotheses() {
     <li>Les projections supposent des rendements constants : en réalité, les marchés montent et baissent.</li>
     <li>Ce simulateur est pédagogique : il ne remplace pas un conseiller financier, un notaire ou la CAF.</li>
   </ul></div>
-  <div class="card"><div class="card-title"><h2>Mes données</h2></div>
+  <div class="card" data-tour="hyp-donnees"><div class="card-title"><h2>Mes données</h2></div>
     <p class="small">Tout est enregistré <b>uniquement dans ce navigateur</b>, automatiquement, à chaque saisie. Rien n'est envoyé sur Internet. Pense à exporter une sauvegarde si tu changes d'ordinateur.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" data-action="export-json">⬇️ Exporter tous mes profils</button>
@@ -1678,6 +1720,8 @@ function action(btn) {
     case 'export-json': exporterJSON(); break;
     case 'import-json': importerJSON(); break;
     case 'export-pdf': exporterPDF(); break;
+    case 'guide-page': lancerGuide(onglet); break;
+    case 'guide-parcours': if (store.onboarding) { store.onboarding = false; sauver(); rendreTout(); } lancerGuide('parcours'); break;
     case 'ob-mode': store.obMode = btn.dataset.mode; sauver(); rendreTout(); break;
     case 'ob-close': store.onboarding = false; sauver(); rendreTout(); break;
     case 'ob-exemple': { store.onboarding = false; const nom = nomLibre('Exemple'); store.profiles[nom] = normaliser(etatExemple()); changerProfil(nom); break; }
@@ -1734,8 +1778,21 @@ function exporterPDF() {
   onglet = ancienOnglet;
 }
 
+/* ---------- version officielle ---------- */
+const SITE_OFFICIEL = 'https://williamthibaut.github.io/Simulateur_Anti_Gal-re_Patrimoine/';
+const DOMAINES_AUTORISES = ['williamthibaut.github.io', 'localhost', '127.0.0.1', ''];
+function verifierOrigine() {
+  if (DOMAINES_AUTORISES.includes(location.hostname)) return;
+  const d = document.createElement('div');
+  d.className = 'alerte';
+  d.style.margin = '0 0 12px';
+  d.innerHTML = `⚠️ Cette page est une copie non autorisée du Simulateur AntiGalère : les chiffres peuvent être faux ou périmés. Utilise la version officielle, gratuite et à jour : <a href="${SITE_OFFICIEL}">${SITE_OFFICIEL}</a>`;
+  const c = document.querySelector('.container'); if (c) c.prepend(d);
+}
+
 /* ---------- démarrage ---------- */
 function demarrer() {
+  verifierOrigine();
   charger();
   const h = (location.hash || '').replace('#', '');
   if (['couple', 'coloc', 'solo'].includes(h)) { S.foyer = h; history.replaceState(null, '', location.pathname); }
@@ -1758,6 +1815,315 @@ function demarrer() {
   rendreTout();
 }
 document.addEventListener('DOMContentLoaded', demarrer);
+
+/* =====================================================================
+   GUIDE PAS À PAS — surligne une zone en jaune et l'explique.
+   Pédagogique : aucune recommandation personnalisée de placement.
+   ===================================================================== */
+let G = null; // { nom, etapes, i, sens }
+
+/* ---------- petites aides pour les textes ---------- */
+const gE = v => fmtE(Math.round(v || 0));
+function gDepenses() { return R ? R.kpi.charges : 0; }
+function gResteAvant() { return R ? R.budgets.reduce((s, b) => s + b.resteAvantEpargne, 0) : 0; }
+function gTmi() { return R && R.fiscaux[0] ? R.fiscaux[0].complet.tmi : 0; }
+function gCompte(type) { return S.comptes.find(c => c.type === type); }
+function gActionCompte(type, nom, versement) {
+  const lib = TYPES_COMPTES[type].label.replace(/ \(.*\)/, '');
+  const existe = gCompte(type);
+  return {
+    label: existe ? `Mettre ${versement} €/mois sur mon ${lib}` : `Ajouter un ${lib} à ${versement} €/mois`,
+    fn: () => {
+      const c = gCompte(type);
+      if (c) c.versement = versement;
+      else S.comptes.push({ id: uid('a'), nom, type, solde: 0, versement, externe: 0, rendement: TYPES_COMPTES[type].rend, qui: 'p1' });
+      sauver(); rendreTout();
+    },
+    note: 'Tu pourras modifier ou supprimer la ligne ensuite. C\'est un exemple pour comprendre, pas un conseil.'
+  };
+}
+const NOTE_PEDA = '<p class="g-note">Ce guide explique des principes généraux pour t\'aider à comprendre. Ce n\'est pas un conseil en investissement personnalisé.</p>';
+
+/* ---------- contenu ---------- */
+function etapesBudget() {
+  return [
+    { onglet: 'budget', cible: '#foyer-bar', titre: 'Qui partage ton budget ?',
+      texte: () => `<p>Commence par choisir ta situation :</p><ul>
+        <li><b>Seul</b> : un seul budget, un seul impôt.</li>
+        <li><b>Couple</b> : un budget commun. Si vous êtes mariés ou pacsés, l'impôt est calculé ensemble (2 parts).</li>
+        <li><b>Colocation</b> : chacun garde son budget ; les dépenses partagées (loyer, internet…) sont réparties selon le pourcentage que tu indiques.</li></ul>` },
+    { onglet: 'budget', cible: '[data-tour="salaire"]', titre: '1. Être payé : ton salaire',
+      texte: () => `<p>Prends ta <b>fiche de paie</b> :</p><ul>
+        <li><b>Salaire brut mensuel</b> : la ligne « Salaire de base » ou « Total brut », en haut de la fiche.</li>
+        <li><b>Statut</b> : cadre ou non-cadre (c'est écrit sur la fiche). Les cotisations ne sont pas les mêmes, donc le net non plus.</li>
+        <li>Le <b>net avant impôt</b> estimé s'affiche juste sous le brut. Si tu connais ton taux exact de cotisations, choisis « Taux personnalisé ».</li>
+        <li><b>Primes mensuelles</b> (ancienneté…) et <b>prime annuelle</b> (13e mois) : la prime annuelle est répartie sur 12 mois.</li>
+        <li><b>Chômage / pension</b> et <b>autres revenus</b> : si tu en touches.</li></ul>` },
+    { onglet: 'budget', cible: '[data-tour="pas"]', titre: 'L\'impôt prélevé chaque mois',
+      texte: () => `<p>Depuis 2019, l'impôt est retiré directement de ton salaire : c'est le <b>prélèvement à la source</b>.</p><ul>
+        <li>Ton taux figure sur ta fiche de paie (ligne « Impôt sur le revenu prélevé à la source ») et sur ton espace impots.gouv.fr. Choisis « Mon taux » pour le saisir.</li>
+        <li>Sinon, laisse « Calculé automatiquement » : l'appli l'estime avec le barème 2026.</li></ul>` },
+    { onglet: 'budget', cible: '[data-tour="micro"]', titre: 'Une activité à côté ?',
+      texte: () => `<p>Si tu as une <b>micro-entreprise</b> (auto-entrepreneur), coche la case et indique ton chiffre d'affaires de l'année.</p>
+        <p>L'appli retire les cotisations URSSAF et ajoute l'impôt correspondant. Si tu n'as pas d'activité à côté, ignore ce bloc.</p>` },
+    { onglet: 'budget', cible: '[data-tour="aides"]', titre: 'Les aides de la CAF',
+      texte: () => `<ul>
+        <li><b>APL</b> : indique le montant versé par la CAF (il est sur ton espace CAF). L'appli ne le calcule pas, car il dépend de ta ville et de tes revenus passés.</li>
+        <li><b>Prime d'activité</b> : estimée automatiquement selon tes revenus. Si tu la touches déjà, choisis « Montant réel » et recopie-le.</li>
+        <li><b>RSA</b> : coche la case si tu y as droit (en général à partir de 25 ans).</li></ul>` },
+    { onglet: 'budget', cible: '[data-tour="depenses"]', titre: '2. Payer ses charges fixes',
+      texte: () => `<p>Ce sont les dépenses qui tombent tous les mois, quoi qu'il arrive :</p><ul>
+        <li><b>Loyer</b> : ce que tu paies à ton propriétaire, charges locatives comprises.</li>
+        <li><b>Charges du logement</b> : électricité, gaz, eau si elle n'est pas comprise, chauffage.</li>
+        <li><b>Assurance habitation</b> : si tu la paies une fois par an, divise par 12.</li>
+        <li><b>Internet / téléphone</b>, <b>transport</b> (abonnement, carburant, assurance auto ÷ 12), et tes <b>crédits</b> en cours s'il y en a.</li></ul>
+        <p>💡 Le plus simple : ouvre tes 3 derniers relevés bancaires et fais la moyenne.</p>` },
+    { onglet: 'budget', cible: '[data-tour="add-charge"]', titre: '3. Les dépenses courantes',
+      texte: () => `<p>Ajoute ensuite ce qui varie un peu chaque mois : <b>courses</b>, <b>loisirs et sorties</b>, <b>abonnements</b> (streaming, sport…), <b>santé</b>, cadeaux…</p>
+        <p>Clique sur <b>＋ Ajouter</b>, donne un nom, un montant par mois et une catégorie. Pour une dépense annuelle (vacances, entretien de la voiture, cadeaux de fin d'année…), divise par 12.</p>` },
+    { onglet: 'budget', cible: '[data-tour="flux"]', titre: '4. Voir ce qui te reste',
+      texte: () => `<p>Ce tableau résume ton mois : revenus, moins l'impôt, moins les dépenses.</p><ul>
+        <li><b>Disponible avant épargne</b> : ce qu'il reste une fois tout payé. Pour toi : <b>${gE(gResteAvant())} par mois</b>.</li>
+        <li><b>Reste à vivre</b> : ce qu'il reste après tes versements d'épargne programmés.</li></ul>
+        <p>Les mêmes chiffres sont rappelés dans les cases en haut de page.</p>` },
+    { onglet: 'budget', cible: '[data-tour="repartition"]', titre: 'Où va ton argent',
+      texte: () => {
+        const b = R && R.budgets[0];
+        const taux = b ? fmtPct(b.tauxEpargne, 0) : '—';
+        return `<p>Cette barre montre la part de chaque poste dans tes revenus.</p>
+        <p>Un repère souvent cité est la règle <b>50 / 30 / 20</b> : environ 50 % pour les besoins (logement, courses, transport), 30 % pour les envies, 20 % pour l'épargne. C'est un ordre d'idée, pas une règle : avec un petit salaire ou un loyer élevé, c'est souvent impossible, et c'est normal.</p>
+        <p>Ton taux d'épargne actuel : <b>${taux}</b>.</p>`;
+      } },
+    { onglet: 'budget', cible: '[data-tour="impot"]', titre: 'Comprendre ton impôt',
+      texte: () => `<p>Deux taux à ne pas confondre :</p><ul>
+        <li><b>Tranche marginale</b> (${fmtPct(gTmi(), 0)} pour toi) : le taux appliqué seulement à la <i>dernière</i> partie de tes revenus.</li>
+        <li><b>Taux moyen</b> : ce que tu paies réellement sur l'ensemble. Il est toujours plus bas.</li></ul>
+        <p>Gagner un peu plus ne fait donc jamais baisser ton revenu après impôt : seule la partie au-dessus du seuil est taxée plus fort.</p>` },
+    { onglet: 'budget', cible: '[data-tour="epargne-prog"]', titre: '5. Mettre de côté',
+      texte: () => `<p>Ici s'affichent tes <b>versements automatiques</b> vers tes comptes d'épargne. Ils se règlent dans l'onglet <b>Patrimoine</b>.</p>
+        <p>Une habitude qui aide beaucoup : programmer le virement <b>le jour de la paie</b>, plutôt que d'épargner « ce qui reste » en fin de mois. On appelle ça « se payer en premier ».</p>` }
+  ];
+}
+
+function etapesPatrimoine() {
+  return [
+    { onglet: 'patrimoine', cible: '[data-tour="patrimoine"]', titre: 'Ton patrimoine aujourd\'hui',
+      texte: () => `<p>C'est tout ce que tu possèdes, rangé en grandes familles :</p><ul>
+        <li><b>Épargne disponible</b> : récupérable à tout moment (compte courant, livrets).</li>
+        <li><b>Placements long terme</b> : PEA, assurance-vie, compte-titres… Leur valeur peut monter et descendre.</li>
+        <li><b>Épargne retraite</b> : le PER, bloqué jusqu'à la retraite sauf exceptions.</li>
+        <li><b>Biens</b> et <b>immobilier</b> (valeur du logement moins le crédit restant).</li></ul>` },
+    { onglet: 'patrimoine', cible: '[data-tour="comptes"]', titre: 'Lire le tableau des comptes',
+      texte: () => `<ul>
+        <li><b>Type</b> : il fixe la famille du compte et l'impôt sur les gains. Choisis le bon type, c'est important pour les projections.</li>
+        <li><b>Solde</b> : ce qu'il y a dessus aujourd'hui.</li>
+        <li><b>Versement perso</b> : ce que tu y mets chaque mois. Ce montant sort de ton budget.</li>
+        <li><b>Virement externe</b> : ce que quelqu'un d'autre y verse (parents, employeur…). Il ne sort pas de ton budget.</li>
+        <li><b>Rendement</b> : ce que le placement rapporte en moyenne par an, avant impôts.</li></ul>
+        <p>Pour ajouter un compte : bouton <b>＋ Ajouter un compte</b>, en haut à droite du tableau.</p>` },
+    { onglet: 'patrimoine', cible: '[data-tour="comptes"]', titre: 'Étape 1 : l\'épargne de précaution',
+      texte: () => {
+        const dep = gDepenses(), dispo = R ? R.patrimoine.dispo : 0;
+        const bas = dep * 3, haut = dep * 6;
+        const etat = dep <= 0 ? '' : dispo >= bas ? `<p>✅ Ton épargne disponible (${gE(dispo)}) couvre déjà au moins 3 mois de dépenses.</p>` : `<p>Ton épargne disponible est de <b>${gE(dispo)}</b> : il manque environ <b>${gE(bas - dispo)}</b> pour atteindre 3 mois.</p>`;
+        return `<p>Avant d'investir, on se constitue un <b>coussin de sécurité</b> pour les imprévus : panne de voiture, frigo à changer, perte d'emploi…</p>
+        <p>On recommande souvent <b>3 à 6 mois de dépenses</b>${dep > 0 ? ` : pour toi, entre <b>${gE(bas)}</b> et <b>${gE(haut)}</b>` : ''}.</p>${etat}
+        <p>Où le placer ? Sur des livrets <b>sans risque, disponibles à tout moment et sans impôt</b> : Livret A (1,7 %, plafond 22 950 €), LDDS (même taux, plafond 12 000 €), LEP (2,5 %, réservé aux revenus modestes, plafond 10 000 €).</p>`;
+      },
+      action: () => (gCompte('livretA') || gCompte('lep') || gCompte('ldds')) ? null : gActionCompte('livretA', 'Livret A (épargne de précaution)', 50) },
+    { onglet: 'patrimoine', cible: '[data-tour="evenements"]', titre: 'Étape 2 : tes projets à 2–8 ans',
+      texte: () => `<p>Un voyage, une voiture, l'apport d'un achat immobilier… Pour l'argent dont tu auras besoin <b>dans quelques années</b>, on évite les placements qui peuvent baisser : livrets, PEL, fonds en euros d'une assurance-vie.</p>
+        <p>Ajoute ici tes grosses dépenses prévues avec leur date : les projections les retireront du compte choisi au bon moment.</p>` },
+    { onglet: 'patrimoine', cible: '[data-tour="comptes"]', titre: 'Étape 3 : faire travailler son argent sur le long terme',
+      texte: () => `<p>L'argent dont tu n'auras pas besoin avant <b>8 ans ou plus</b> peut être investi en bourse, par exemple dans un <b>PEA</b> (plan d'épargne en actions) :</p><ul>
+        <li>On y achète des actions européennes ou des <b>ETF</b> : des fonds qui suivent un indice entier (par exemple des centaines d'entreprises du monde) avec peu de frais.</li>
+        <li>Après <b>5 ans</b>, les gains ne paient plus d'impôt sur le revenu, seulement 18,6 % de prélèvements sociaux. Versements jusqu'à 150 000 €.</li>
+        <li><b>Le risque</b> : la valeur bouge. Elle peut perdre 30 % ou plus certaines années (2008, 2020), avant de remonter… ou pas tout de suite. C'est pour ça qu'on n'y met que de l'argent dont on n'a pas besoin à court terme.</li>
+        <li>Verser <b>chaque mois la même somme</b> évite d'avoir à choisir « le bon moment » : on achète un peu quand c'est cher, un peu quand c'est bon marché.</li></ul>`,
+      action: () => gActionCompte('pea', 'PEA (ETF Monde)', 100) },
+    { onglet: 'patrimoine', cible: '[data-tour="comptes"]', titre: 'Et le PER, l\'épargne retraite ?',
+      texte: () => {
+        const tmi = gTmi();
+        const eco = 50 * 12 * tmi;
+        return `<p>Le <b>PER</b> (plan d'épargne retraite) fonctionne en deux temps :</p><ul>
+        <li><b>Aujourd'hui</b> : ce que tu verses est déduit de ton revenu imposable (dans une limite). ${tmi > 0 ? `Avec ta tranche à <b>${fmtPct(tmi, 0)}</b>, 50 €/mois (600 €/an) réduiraient ton impôt d'environ <b>${gE(eco)} par an</b>.` : `Avec ta tranche actuelle à 0 %, cet avantage est nul pour toi aujourd'hui.`}</li>
+        <li><b>À la retraite</b> : l'argent ressort imposé. L'avantage est donc surtout intéressant si ta tranche est plus haute aujourd'hui qu'elle ne le sera à la retraite.</li>
+        <li><b>Bloqué</b> jusqu'à la retraite, sauf exceptions (achat de ta résidence principale, accidents de la vie).</li></ul>`;
+      },
+      action: () => gActionCompte('per', 'PER', 50) },
+    { onglet: 'patrimoine', cible: '[data-tour="comptes"]', titre: 'Quel rendement indiquer ?',
+      texte: () => `<ul>
+        <li><b>Livrets</b> : le taux officiel (1,7 % pour le Livret A, 2,5 % pour le LEP en ce moment). Il change deux fois par an.</li>
+        <li><b>Fonds en euros</b> d'assurance-vie : souvent 2 à 3 % ces dernières années, sans garantie pour l'avenir.</li>
+        <li><b>Actions / ETF</b> : personne ne peut le prédire. Une hypothèse prudente de 4 à 6 % par an évite les projections trop belles.</li></ul>
+        <p>💡 Pour comparer, duplique ton profil (menu ⚙️) et teste une version prudente et une version optimiste.</p>` },
+    { onglet: 'patrimoine', cible: '#res-graph', titre: 'Lire la projection',
+      texte: () => `<p>Chaque barre montre ton patrimoine à une date future si tu gardes les mêmes versements :</p><ul>
+        <li><b style="color:var(--c-verse)">Bleu</b> : l'argent que tu as versé.</li>
+        <li><b style="color:#16a34a">Vert</b> : ce qu'il a rapporté, <b>après impôts</b>.</li></ul>
+        <p>Plus on attend, plus le vert grossit : les gains produisent eux-mêmes des gains. C'est l'effet des <b>intérêts composés</b>, et c'est pour ça que commencer tôt, même petit, compte autant.</p>` },
+    { onglet: 'patrimoine', cible: '[data-tour="inflation"]', titre: 'Penser à l\'inflation',
+      texte: () => `<p>Les prix augmentent chaque année : 10 000 € dans 20 ans n'achèteront pas autant qu'aujourd'hui.</p>
+        <p>Coche <b>« euros d'aujourd'hui »</b> pour voir les montants corrigés de l'inflation. C'est la façon la plus honnête de juger si ton épargne progresse vraiment.</p>` }
+  ];
+}
+
+function etapesImmo() {
+  return [
+    { onglet: 'immo', cible: '[data-tour="immo-actif"]', titre: 'Simuler un achat immobilier',
+      texte: () => S.immo.actif ? `<p>Le projet est activé : il s'ajoute à ton budget (colonne « Après l'achat ») et à tes projections.</p>` : `<p>Coche <b>« Activer le projet »</b> pour commencer. Tant qu'il est désactivé, il ne change rien à ton budget.</p><p>Une fois coché, clique sur <b>Suivant</b>.</p>` },
+    { onglet: 'immo', cible: '[data-tour="immo-bien"]', titre: 'Le bien',
+      texte: () => `<ul>
+        <li><b>Prix net vendeur</b> : le prix sans les frais d'agence. Sur les annonces « FAI » (frais d'agence inclus), les frais sont déjà dedans : sépare-les.</li>
+        <li><b>Frais de notaire</b> : environ 7 à 8 % dans l'ancien, 2 à 3 % dans le neuf. Ce sont surtout des taxes.</li>
+        <li><b>Copropriété</b> et <b>taxe foncière</b> : demande-les au vendeur ou à l'agence, elles pèsent sur ton budget mensuel.</li></ul>` },
+    { onglet: 'immo', cible: '[data-tour="immo-fin"]', titre: 'Le financement',
+      texte: () => `<ul>
+        <li><b>Apport</b> : ton épargne mise dans l'achat. Les banques demandent en général qu'il couvre au moins les frais de notaire et de garantie.</li>
+        <li><b>Taux</b> : le taux du crédit hors assurance, par durée. Les taux moyens du moment sont préremplis.</li>
+        <li><b>Assurance emprunteur</b> : obligatoire en pratique, en % du capital emprunté par an.</li>
+        <li><b>Épargne de sécurité</b> : ce que tu veux garder de côté après l'achat, pour les imprévus.</li></ul>` },
+    { onglet: 'immo', cible: '[data-tour="immo-plan"]', titre: 'Le plan de financement',
+      texte: () => `<p>Coût total du projet, moins ton apport : c'est ce que tu empruntes.</p>
+        <p>Le <b>coût du crédit</b> correspond aux intérêts et à l'assurance payés sur toute la durée. Le <b>TAEG</b> les résume en un seul taux, utile pour comparer les offres des banques.</p>` },
+    { onglet: 'immo', cible: '[data-tour="immo-durees"]', titre: 'Choisir la durée',
+      texte: () => `<p>Plus le prêt est long, plus la mensualité baisse… mais plus le crédit coûte cher au total.</p>
+        <p>Deux règles fixées par le HCSF que les banques doivent respecter : <b>35 % d'endettement maximum</b> (mensualité + assurance ÷ revenus nets) et <b>25 ans maximum</b>. Clique sur une ligne pour retenir cette durée.</p>` },
+    { onglet: 'immo', cible: '[data-tour="immo-apport"]', titre: 'Quand ton apport sera prêt',
+      texte: () => `<p>L'appli calcule quand ton épargne disponible atteindra l'apport plus ta sécurité, selon trois scénarios : au rythme actuel, en épargnant aussi ton reste à vivre, ou en puisant dans tes autres placements.</p><p>Le bouton « Fixer l'achat » reporte la date dans le projet.</p>` },
+    { onglet: 'immo', cible: '[data-tour="immo-amort"]', titre: 'Année après année',
+      texte: () => `<p>Au début du prêt, la mensualité paie surtout des intérêts ; le capital se rembourse plus vite vers la fin.</p>
+        <p>La colonne <b>revente nette</b> estime ce que tu récupérerais en vendant (prix estimé, moins les frais de revente, moins le crédit restant). Les premières années, revendre fait souvent perdre de l'argent à cause des frais d'achat.</p>` }
+  ];
+}
+
+function etapesHypotheses() {
+  return [
+    { onglet: 'hypotheses', cible: '[data-tour="hyp-chiffres"]', titre: 'D\'où viennent les chiffres',
+      texte: () => `<p>Tous les barèmes utilisés sont listés ici avec leur date : impôt 2026, CAF, SMIC, micro-entreprise, livrets, crédit. Ils sont mis à jour quand la loi change.</p>` },
+    { onglet: 'hypotheses', cible: '[data-tour="hyp-limites"]', titre: 'Ce que le simulateur ne fait pas',
+      texte: () => `<p>Ce sont des estimations : ta fiche de paie, ton avis d'impôt et la CAF font foi. Lis ces limites pour savoir quand vérifier par toi-même.</p>` },
+    { onglet: 'hypotheses', cible: '[data-tour="hyp-donnees"]', titre: 'Tes données',
+      texte: () => `<p>Rien n'est envoyé sur Internet : tout reste dans ce navigateur. Pense à <b>exporter une sauvegarde</b> si tu changes d'ordinateur ou de navigateur.</p>` }
+  ];
+}
+
+function guides(nom) {
+  if (nom === 'budget') return etapesBudget();
+  if (nom === 'patrimoine') return etapesPatrimoine();
+  if (nom === 'immo') return etapesImmo();
+  if (nom === 'hypotheses') return etapesHypotheses();
+  // parcours complet : de la paie à l'investissement
+  return [
+    { onglet: 'budget', cible: null, titre: '🎓 Le parcours de ton argent',
+      texte: () => `<p>Ce guide suit l'ordre logique d'un budget sain :</p><ol>
+        <li><b>Être payé</b> : tes revenus</li><li><b>Payer les charges fixes</b> : loyer, énergie, assurances</li><li><b>Les dépenses courantes</b> : courses, loisirs…</li>
+        <li><b>Voir ce qui reste</b></li><li><b>Se constituer une épargne de précaution</b></li><li><b>Faire travailler son argent sur le long terme</b></li></ol>
+        <p>À chaque étape, la zone concernée est entourée en <b style="color:#ca8a04">jaune</b>. Tu peux remplir les champs pendant le guide. Utilise les flèches ← → du clavier ou les boutons.</p>${NOTE_PEDA}` },
+    ...etapesBudget(),
+    ...etapesPatrimoine(),
+    { onglet: 'patrimoine', cible: '#kpis', titre: '✅ Et maintenant ?',
+      texte: () => {
+        const K = R ? R.kpi : { epargne: 0, reste: 0 };
+        return `<p>Tu épargnes désormais <b>${gE(K.epargne)} par mois</b> et il te reste <b class="${K.reste >= 0 ? 'pos' : 'neg'}">${gE(K.reste)}</b> pour vivre.</p>
+        ${K.reste < 0 ? '<p>⚠️ Ton reste à vivre est négatif : baisse un versement, l\'épargne ne doit pas t\'empêcher de payer tes dépenses.</p>' : ''}
+        <p>Récap de l'ordre : <b>budget → précaution → projets → long terme</b>. Pour un achat immobilier, l'onglet <b>Projet immobilier</b> a son propre guide (bouton ❓ Aide).</p>
+        <p>Pour un conseil adapté à ta situation, adresse-toi à un conseiller en investissements financiers (CIF) ou à ta banque.</p>${NOTE_PEDA}`;
+      } }
+  ];
+}
+
+/* ---------- moteur ---------- */
+function lancerGuide(nom) {
+  menuOuvert = false;
+  G = { nom, etapes: guides(nom), i: 0, sens: 1 };
+  creerCalques();
+  afficherEtape();
+}
+function quitterGuide() {
+  G = null;
+  ['guide-spot', 'guide-fond', 'guide-bulle'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+}
+function creerCalques() {
+  if (document.getElementById('guide-bulle')) return;
+  const spot = document.createElement('div'); spot.id = 'guide-spot';
+  const fond = document.createElement('div'); fond.id = 'guide-fond';
+  const bulle = document.createElement('div'); bulle.id = 'guide-bulle'; bulle.setAttribute('role', 'dialog'); bulle.setAttribute('aria-live', 'polite');
+  document.body.append(fond, spot, bulle);
+  bulle.addEventListener('click', e => {
+    const b = e.target.closest('[data-guide]'); if (!b) return;
+    e.stopPropagation();
+    const a = b.dataset.guide;
+    if (a === 'suiv') allerA(G.i + 1, 1);
+    else if (a === 'prec') allerA(G.i - 1, -1);
+    else if (a === 'quit') quitterGuide();
+    else if (a === 'action') { const ac = G.etapes[G.i].action && G.etapes[G.i].action(); if (ac) { ac.fn(); afficherEtape(); } }
+  });
+}
+function allerA(i, sens) {
+  if (!G) return;
+  if (i >= G.etapes.length) { quitterGuide(); return; }
+  if (i < 0) i = 0;
+  G.i = i; G.sens = sens; afficherEtape();
+}
+function afficherEtape() {
+  if (!G) return;
+  let st = G.etapes[G.i];
+  if (st.onglet && onglet !== st.onglet) { onglet = st.onglet; rendreTout(); }
+  const el = st.cible ? document.querySelector(st.cible) : null;
+  if (st.cible && !el) { // zone absente (ex. projet immo désactivé) : on saute l'étape
+    const j = G.i + G.sens;
+    if (j < 0 || j >= G.etapes.length) { if (j >= G.etapes.length) quitterGuide(); else { G.sens = 1; allerA(G.i + 1, 1); } return; }
+    G.i = j; afficherEtape(); return;
+  }
+  const action = st.action ? st.action() : null;
+  const n = G.etapes.length;
+  const bulle = document.getElementById('guide-bulle');
+  bulle.innerHTML = `
+    <div class="g-head"><span class="g-step">Étape ${G.i + 1} / ${n}</span><button class="g-close" data-guide="quit" title="Fermer le guide (Échap)">✕</button></div>
+    <div class="g-bar"><div style="width:${((G.i + 1) / n) * 100}%"></div></div>
+    <h3>${st.titre}</h3>
+    <div class="g-body">${st.texte()}</div>
+    ${action ? `<div class="g-action"><button class="btn" data-guide="action">${esc(action.label)}</button><span class="small muted">${action.note || ''}</span></div>` : ''}
+    <div class="g-nav">
+      <button class="btn ghost" data-guide="prec" ${G.i === 0 ? 'disabled' : ''}>← Précédent</button>
+      <button class="btn" data-guide="suiv">${G.i === n - 1 ? 'Terminer ✓' : 'Suivant →'}</button>
+    </div>`;
+  if (el) {
+    const r = el.getBoundingClientRect();
+    const haut = Math.max(0, r.top + window.scrollY - 125);
+    window.scrollTo({ top: haut, behavior: 'smooth' });
+  } else window.scrollTo({ top: 0, behavior: 'smooth' });
+  guidePositionner();
+  setTimeout(guidePositionner, 450);
+}
+function guidePositionner() {
+  if (!G) return;
+  const st = G.etapes[G.i];
+  const el = st.cible ? document.querySelector(st.cible) : null;
+  const spot = document.getElementById('guide-spot'), fond = document.getElementById('guide-fond'), bulle = document.getElementById('guide-bulle');
+  if (!spot || !bulle) return;
+  bulle.classList.remove('centre', 'gauche', 'droite');
+  if (el) {
+    const r = el.getBoundingClientRect();
+    Object.assign(spot.style, { display: 'block', top: (r.top + window.scrollY - 6) + 'px', left: (r.left + window.scrollX - 6) + 'px', width: (r.width + 12) + 'px', height: (r.height + 12) + 'px' });
+    fond.style.display = 'none';
+    bulle.classList.add(r.left + r.width / 2 > window.innerWidth / 2 ? 'gauche' : 'droite');
+  } else {
+    spot.style.display = 'none'; fond.style.display = 'block';
+    bulle.classList.add('centre');
+  }
+}
+function guideApresRendu() { if (G) { guidePositionner(); setTimeout(guidePositionner, 50); } }
+window.addEventListener('resize', () => guidePositionner());
+document.addEventListener('keydown', e => {
+  if (!G) return;
+  if (e.key === 'Escape') quitterGuide();
+  const dansChamp = e.target.closest && e.target.closest('input, select, textarea');
+  if (dansChamp) return;
+  if (e.key === 'ArrowRight') allerA(G.i + 1, 1);
+  if (e.key === 'ArrowLeft') allerA(G.i - 1, -1);
+});
 
 </script>
 </body>
